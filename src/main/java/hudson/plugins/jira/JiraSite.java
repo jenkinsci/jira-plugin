@@ -82,7 +82,6 @@ import org.kohsuke.stapler.interceptor.RequirePOST;
 
 /**
  * <b>You must get instance of this only by using the static {@link #get} or {@link #getSitesFromFolders(ItemGroup)} methods</b>
- * <b>The constructors are only used by Jenkins</b>
  * <p>
  * Represents an external Jira installation and configuration
  * needed to access this Jira.
