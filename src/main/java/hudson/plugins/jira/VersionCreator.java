@@ -12,11 +12,14 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.logging.Logger;
+import org.kohsuke.accmod.Restricted;
+import org.kohsuke.accmod.restrictions.NoExternalUse;
 
 /**
  * Performs an action which creates new Jira version.
  */
-class VersionCreator {
+@Restricted(NoExternalUse.class)
+public class VersionCreator {
 
     private static final Logger LOGGER = Logger.getLogger(VersionCreator.class.getName());
 
@@ -41,7 +44,7 @@ class VersionCreator {
         return this;
     }
 
-    protected boolean perform(Job<?, ?> project, Run<?, ?> build, TaskListener listener) {
+    public boolean perform(Job<?, ?> project, Run<?, ?> build, TaskListener listener) {
         String realVersion = null;
         String realProjectKey = null;
 
@@ -92,7 +95,7 @@ class VersionCreator {
      * @param projectKey project key
      * @param session session
      */
-    protected void addVersion(String version, String projectKey, JiraSession session) {
+    public void addVersion(String version, String projectKey, JiraSession session) {
         if (session == null) {
             LOGGER.warning("Jira session could not be established");
             return;
@@ -101,7 +104,7 @@ class VersionCreator {
         session.addVersion(version, projectKey);
     }
 
-    protected JiraSite getSiteForProject(Job<?, ?> project) {
+    public JiraSite getSiteForProject(Job<?, ?> project) {
         return JiraSite.get(project);
     }
 }

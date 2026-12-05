@@ -37,6 +37,8 @@ import java.util.logging.Logger;
 import java.util.stream.Collectors;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang3.StringUtils;
+import org.kohsuke.accmod.Restricted;
+import org.kohsuke.accmod.restrictions.NoExternalUse;
 import org.kohsuke.stapler.AncestorInPath;
 import org.kohsuke.stapler.DataBoundConstructor;
 import org.kohsuke.stapler.QueryParameter;
@@ -282,7 +284,8 @@ public class JiraCreateIssueNotifier extends Notifier {
         }
     }
 
-    JiraSite getSiteForProject(AbstractProject<?, ?> project) {
+    @Restricted(NoExternalUse.class)
+    public JiraSite getSiteForProject(AbstractProject<?, ?> project) {
         return JiraSite.get(project);
     }
 
@@ -441,7 +444,8 @@ public class JiraCreateIssueNotifier extends Notifier {
         }
     }
 
-    static boolean isDone(Status status) {
+    @Restricted(NoExternalUse.class)
+    public static boolean isDone(Status status) {
         if (status.getName().equalsIgnoreCase(finishedStatuses.Closed.toString())
                 || status.getName().equalsIgnoreCase(finishedStatuses.Resolved.toString())
                 || status.getName().equalsIgnoreCase(finishedStatuses.Done.toString())) {

@@ -18,6 +18,8 @@ import java.util.logging.Logger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.apache.commons.lang3.StringUtils;
+import org.kohsuke.accmod.Restricted;
+import org.kohsuke.accmod.restrictions.NoExternalUse;
 
 /**
  * {@link ChangeLogAnnotator} that picks up Jira issue IDs.
@@ -137,7 +139,8 @@ public class JiraChangeLogAnnotator extends ChangeLogAnnotator {
      *
      * @param id String like MNG-1234
      */
-    protected boolean hasProjectForIssue(String id, JiraSite site, Run run) {
+    @Restricted(NoExternalUse.class)
+    public boolean hasProjectForIssue(String id, JiraSite site, Run run) {
         int idx = id.indexOf('-');
         if (idx == -1) {
             return false;
@@ -162,7 +165,8 @@ public class JiraChangeLogAnnotator extends ChangeLogAnnotator {
         }
     }
 
-    JiraSite getSiteForProject(Job<?, ?> project) {
+    @Restricted(NoExternalUse.class)
+    public JiraSite getSiteForProject(Job<?, ?> project) {
         return JiraSite.get(project);
     }
 }

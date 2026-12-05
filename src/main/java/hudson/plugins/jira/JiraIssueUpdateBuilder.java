@@ -28,6 +28,8 @@ import java.io.IOException;
 import jenkins.tasks.SimpleBuildStep;
 import org.apache.commons.lang3.StringUtils;
 import org.jenkinsci.Symbol;
+import org.kohsuke.accmod.Restricted;
+import org.kohsuke.accmod.restrictions.NoExternalUse;
 import org.kohsuke.stapler.AncestorInPath;
 import org.kohsuke.stapler.DataBoundConstructor;
 import org.kohsuke.stapler.QueryParameter;
@@ -72,7 +74,8 @@ public class JiraIssueUpdateBuilder extends Builder implements SimpleBuildStep {
         return comment;
     }
 
-    JiraSite getSiteForJob(Job<?, ?> job) {
+    @Restricted(NoExternalUse.class)
+    public JiraSite getSiteForJob(Job<?, ?> job) {
         return JiraSite.get(job);
     }
 

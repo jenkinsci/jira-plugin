@@ -14,6 +14,8 @@ import java.io.IOException;
 import java.util.Set;
 import jenkins.model.Jenkins;
 import org.apache.commons.lang3.StringUtils;
+import org.kohsuke.accmod.Restricted;
+import org.kohsuke.accmod.restrictions.NoExternalUse;
 import org.kohsuke.stapler.DataBoundConstructor;
 
 /**
@@ -36,7 +38,8 @@ public class JiraEnvironmentVariableBuilder extends Builder {
         return (this.issueSelector = uis);
     }
 
-    JiraSite getSiteForProject(AbstractProject<?, ?> project) {
+    @Restricted(NoExternalUse.class)
+    public JiraSite getSiteForProject(AbstractProject<?, ?> project) {
         return JiraSite.get(project);
     }
 

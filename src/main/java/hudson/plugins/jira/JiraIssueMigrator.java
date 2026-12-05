@@ -11,6 +11,8 @@ import hudson.tasks.BuildStepMonitor;
 import hudson.tasks.Notifier;
 import hudson.tasks.Publisher;
 import net.sf.json.JSONObject;
+import org.kohsuke.accmod.Restricted;
+import org.kohsuke.accmod.restrictions.NoExternalUse;
 import org.kohsuke.stapler.DataBoundConstructor;
 import org.kohsuke.stapler.StaplerRequest2;
 
@@ -130,7 +132,8 @@ public class JiraIssueMigrator extends Notifier {
         return true;
     }
 
-    JiraSite getJiraSiteForProject(AbstractProject<?, ?> project) {
+    @Restricted(NoExternalUse.class)
+    public JiraSite getJiraSiteForProject(AbstractProject<?, ?> project) {
         return JiraSite.get(project);
     }
 

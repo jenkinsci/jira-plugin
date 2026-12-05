@@ -22,6 +22,8 @@ import org.jenkinsci.plugins.workflow.steps.StepContext;
 import org.jenkinsci.plugins.workflow.steps.StepDescriptor;
 import org.jenkinsci.plugins.workflow.steps.StepExecution;
 import org.jenkinsci.plugins.workflow.steps.SynchronousNonBlockingStepExecution;
+import org.kohsuke.accmod.Restricted;
+import org.kohsuke.accmod.restrictions.NoExternalUse;
 import org.kohsuke.stapler.DataBoundConstructor;
 import org.kohsuke.stapler.DataBoundSetter;
 
@@ -87,8 +89,9 @@ public class IssueSelectorStep extends Step {
             this.step = step;
         }
 
+        @Restricted(NoExternalUse.class)
         @Override
-        protected Set<String> run() throws Exception {
+        public Set<String> run() throws Exception {
             TaskListener listener = getContext().get(TaskListener.class);
             Run run = getContext().get(Run.class);
             AbstractIssueSelector selector = step.getIssueSelector();
