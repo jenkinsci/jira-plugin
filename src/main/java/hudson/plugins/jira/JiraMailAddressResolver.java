@@ -7,6 +7,8 @@ import hudson.tasks.MailAddressResolver;
 import java.util.List;
 import java.util.logging.Logger;
 import java.util.regex.Pattern;
+import org.kohsuke.accmod.Restricted;
+import org.kohsuke.accmod.restrictions.NoExternalUse;
 import org.kohsuke.stapler.Stapler;
 import org.kohsuke.stapler.StaplerRequest2;
 
@@ -66,7 +68,8 @@ public class JiraMailAddressResolver extends MailAddressResolver {
     private static final Pattern DOT = Pattern.compile(PRE + "[dD][oO0][tT]" + POST);
 
     // unmask emails like "john dot doe at example dot com" to john.doe@example.com
-    static String unmaskEmail(String email) {
+    @Restricted(NoExternalUse.class)
+    public static String unmaskEmail(String email) {
         email = AT.matcher(email).replaceAll("@");
         email = DOT.matcher(email).replaceAll(".");
         return email;

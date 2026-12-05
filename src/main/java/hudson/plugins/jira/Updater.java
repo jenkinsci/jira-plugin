@@ -34,13 +34,16 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import jenkins.model.Jenkins;
 import org.apache.commons.lang3.StringUtils;
+import org.kohsuke.accmod.Restricted;
+import org.kohsuke.accmod.restrictions.NoExternalUse;
 
 /**
  * Actual Jira update logic.
  *
  * @author Kohsuke Kawaguchi
  */
-class Updater {
+@Restricted(NoExternalUse.class)
+public class Updater {
 
     private SCM scm;
     private List<String> labels;
@@ -50,9 +53,9 @@ class Updater {
     /**
      * Debug flag.
      */
-    public static boolean debug = false;
+    static boolean debug = false;
 
-    Updater(SCM scm) {
+    public Updater(SCM scm) {
         this(scm, new ArrayList<>());
     }
 
@@ -152,7 +155,7 @@ class Updater {
      * @param groupVisibility group visibility
      * @throws RestClientException when HTTP request fails
      */
-    void submitComments(
+    public void submitComments(
             Run<?, ?> build,
             PrintStream logger,
             String jenkinsRootUrl,
@@ -282,7 +285,7 @@ class Updater {
         return comment.toString();
     }
 
-    protected String createScmChangeEntryDescription(
+    public String createScmChangeEntryDescription(
             Run<?, ?> run, Entry change, boolean wikiStyle, boolean recordScmChanges) {
         StringBuilder description = new StringBuilder();
         RepositoryBrowser repoBrowser = getRepositoryBrowser(run);
@@ -371,7 +374,7 @@ class Updater {
         }
     }
 
-    protected void appendChangeTimestampToDescription(StringBuilder description, JiraSite site, long timestamp) {
+    public void appendChangeTimestampToDescription(StringBuilder description, JiraSite site, long timestamp) {
         DateFormat df = null;
         if (StringUtils.isBlank(site.getDateTimePattern())) {
             // default format for current locale

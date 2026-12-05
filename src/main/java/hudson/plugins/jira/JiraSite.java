@@ -74,6 +74,8 @@ import java.util.regex.Pattern;
 import javax.annotation.PreDestroy;
 import jenkins.model.Jenkins;
 import org.jenkinsci.Symbol;
+import org.kohsuke.accmod.Restricted;
+import org.kohsuke.accmod.restrictions.NoExternalUse;
 import org.kohsuke.stapler.AncestorInPath;
 import org.kohsuke.stapler.DataBoundConstructor;
 import org.kohsuke.stapler.DataBoundSetter;
@@ -484,7 +486,8 @@ public class JiraSite extends AbstractDescribableImpl<JiraSite> {
         this.useBearerAuth = useBearerAuth;
     }
 
-    static URL toURL(String url) {
+    @Restricted(NoExternalUse.class)
+    public static URL toURL(String url) {
         url = Util.fixEmptyAndTrim(url);
         if (url == null) {
             return null;
@@ -740,14 +743,16 @@ public class JiraSite extends AbstractDescribableImpl<JiraSite> {
         return getSession(item, false);
     }
 
-    JiraSession getSession(Item item, boolean uiValidation) {
+    @Restricted(NoExternalUse.class)
+    public JiraSession getSession(Item item, boolean uiValidation) {
         if (jiraSession == null) {
             jiraSession = createSession(item, uiValidation);
         }
         return jiraSession;
     }
 
-    JiraSession createSession(Item item) {
+    @Restricted(NoExternalUse.class)
+    public JiraSession createSession(Item item) {
         return createSession(item, false);
     }
 
@@ -756,7 +761,8 @@ public class JiraSite extends AbstractDescribableImpl<JiraSite> {
      *
      * @return null if remote access is not supported.
      */
-    JiraSession createSession(Item item, boolean uiValidation) {
+    @Restricted(NoExternalUse.class)
+    public JiraSession createSession(Item item, boolean uiValidation) {
         ItemGroup itemGroup = map(item);
         item = itemGroup instanceof Folder ? ((Folder) itemGroup) : item;
 
@@ -779,7 +785,8 @@ public class JiraSite extends AbstractDescribableImpl<JiraSite> {
         return JiraSessionFactory.create(this, uri, credentials);
     }
 
-    Lock getProjectUpdateLock() {
+    @Restricted(NoExternalUse.class)
+    public Lock getProjectUpdateLock() {
         return projectUpdateLock;
     }
 
@@ -1478,12 +1485,14 @@ public class JiraSite extends AbstractDescribableImpl<JiraSite> {
             return CredentialsHelper.doCheckFillCredentialsId(item, value, url);
         }
 
-        Builder getBuilder() {
+        @Restricted(NoExternalUse.class)
+        public Builder getBuilder() {
             return new Builder();
         }
     }
 
-    static class Builder {
+    @Restricted(NoExternalUse.class)
+    public static class Builder {
         private URL mainURL;
         private URL alternativeURL;
         private String credentialsId;
