@@ -1,6 +1,9 @@
 package hudson.plugins.jira;
 
+import hudson.model.FreeStyleBuild;
+import hudson.model.FreeStyleProject;
 import hudson.model.Result;
+import hudson.plugins.jira.selector.DefaultIssueSelector;
 import org.jenkinsci.plugins.workflow.cps.CpsFlowDefinition;
 import org.jenkinsci.plugins.workflow.job.WorkflowJob;
 import org.jenkinsci.plugins.workflow.job.WorkflowRun;
@@ -19,5 +22,13 @@ class JiraIssueUpdaterTest {
                 """, true));
         WorkflowRun b = r.buildAndAssertStatus(Result.FAILURE, job);
         r.assertLogContains(" Unsupported run type", b);
+    }
+
+    @Test
+    void testPerformWithAbstractBuild(JenkinsRule r) throws Exception {
+        FreeStyleProject project = r.createFreeStyleProject();
+        project.getPublishersList().add(new JiraIssueUpdater(new DefaultIssueSelector(), null, null));
+        FreeStyleBuild build = r.buildAndAssertStatus(Result.FAILURE, project);
+        r.assertLogContains(Messages.NoJiraSite(), build);
     }
 }

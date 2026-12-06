@@ -8,9 +8,9 @@ consistent with existing conventions.
 ## Project overview
 
 A Jenkins plugin (`org.jenkins-ci.plugins:jira`) that integrates Jenkins with Atlassian Jira
-(Cloud and Server), via `jira-rest-java-client` (pinned at `${jira-rest-client.version}` in
-`pom.xml`, currently `6.0.2`). Packaging is `hpi`; the project uses the standard
-`org.jenkins-ci.plugins:plugin` parent POM.
+(Cloud and Server), via `jira-rest-java-client` (version: `${jira-rest-client.version}` in
+`pom.xml`). Packaging is `hpi`; the project uses the standard `org.jenkins-ci.plugins:plugin`
+parent POM.
 
 - `hudson.plugins.jira.JiraSite` — per-Jenkins-config representation of a Jira instance (URL,
   credentials, timeouts). `getSession(Item)` resolves credentials and hands back a `JiraSession`.
@@ -18,12 +18,15 @@ A Jenkins plugin (`org.jenkins-ci.plugins:jira`) that integrates Jenkins with At
   JiraRestService service` field) with some business logic on top (status-id caching,
   fixVersion regex replace, etc.). This is what build steps/notifiers actually call through.
 - `hudson.plugins.jira.JiraRestService` — wraps the Atlassian `ExtendedJiraRestClient` for most
-  operations, plus a few raw Apache `fluent.Request` HTTP calls (`getVersions`, `getComponents`)
-  for endpoints the Atlassian client doesn't expose. `BASE_API_PATH = "rest/api/2"` is used by
+  operations, plus a few raw Apache `fluent.Request` HTTP calls (`getVersions`, `getComponents`,
+  `getMyself`) for endpoints the Atlassian client doesn't expose. Don't add more raw calls: they
+  skip the vendored client's proxy authentication; use the async client. `BASE_API_PATH = "rest/api/2"` is used by
   those raw calls and by explicitly-built URIs (`addComment`, `releaseVersion`) — but the
   Atlassian client's *own* internal calls (`getIssueClient()`, `getMetadataClient()`, etc.)
   always route through `/rest/api/latest` regardless of that constant. Don't assume one base
-  path applies everywhere; check which call path you're in.
+  path applies everywhere; check which call path you're in. Don't switch to `rest/api/3`: Jira
+  Data Center has no v3, and v3 requires ADF for comment/description bodies. Track Cloud
+  deprecations per endpoint instead (e.g. `search` -> `search/jql`).
 - `hudson.plugins.jira.extension.*` — this plugin's own extensions on top of
   `jira-rest-java-client` for operations it doesn't support natively (extended version/
   mypermissions REST clients). `JiraSite.ExtendedAsynchronousJiraRestClientFactory` (nested in
@@ -38,17 +41,19 @@ A Jenkins plugin (`org.jenkins-ci.plugins:jira`) that integrates Jenkins with At
 
 ## Dev environment tips
 
-- Requires Java 17+ (the Jenkins baseline in `pom.xml`, currently `2.492`, needs it) and Maven.
+- Requires Java 21 and Maven. Java 21 language features and APIs are fine in `src/main`.
+- When raising `jenkins.baseline`, follow
+  [Choosing a Jenkins version](https://www.jenkins.io/doc/developer/plugin-development/choosing-jenkins-baseline/).
 - If `mise` is configured (see `mise.toml`), prefix commands with `mise exec --`.
-- `jira-rest-java-client-core` is built on Jersey 2 / Apache HttpClient 4, provided via the
-  Jenkins-bundled `jersey2-api` / `apache-httpcomponents-client-4-api` plugins rather than
+- `jira-rest-java-client-core` is built on Jersey 3 (Jakarta) / Apache HttpClient 4, provided via
+  the Jenkins-bundled `jersey3-api` / `apache-httpcomponents-client-4-api` plugins rather than
   bundled directly (see the exclusions block around the `jira-rest-java-client-*` dependencies
   in `pom.xml`). Check any new HTTP-related dependency against this before assuming it'll just
   work — prefer shaded/standalone artifacts (as done for `wiremock-standalone`) when there's a
   real risk of a Jersey/Jetty/Jackson version collision.
-- `io.jenkins.plugins:jackson2-api` already provides Jackson (currently `2.18.3`) — don't add a
-  competing direct Jackson dependency; check `mvn dependency:tree -Dincludes='com.fasterxml.jackson*'`
-  if unsure.
+- `io.jenkins.plugins:jackson2-api` already provides Jackson; don't add a competing direct
+  Jackson dependency; check `mvn dependency:tree -Dincludes='com.fasterxml.jackson*'` if unsure.
+- Don't copy version numbers into docs; reference the `pom.xml` property.
 
 ## Setup commands
 
@@ -81,6 +86,13 @@ mvn test -Dtest='JiraRestServiceWireMockTest,LiveJiraCloudE2ETest' -DfailIfNoTes
   what CI actually runs.
 - Unit tests (most of `src/test/java/hudson/plugins/jira/`) mock `ExtendedJiraRestClient` and
   its sub-clients directly with Mockito 5 — no real HTTP.
+- Keep tests in the same package as the class under test. Don't make production members
+  `public` for tests; if unavoidable, add `@Restricted(NoExternalUse.class)`.
+- `@WithJenkins` is the marker for tests that boot Jenkins; don't add packages or `@Tag`s for
+  that. Put Mockito-only tests in a class without `@WithJenkins` (e.g. `JiraSiteUnitTest` next
+  to `JiraSiteTest`).
+- Keep Jenkins proxy support (proxy, no-proxy hosts, proxy credentials) covered by a test that
+  sends a real request through the vendored client.
 - `src/test/java/hudson/plugins/jira/wiremock/` is a real-wire-format integration suite:
   `AbstractJiraRestServiceContractTest` defines the test methods once; `JiraRestServiceWireMockTest`
   (offline, runs in every `mvn test`) and `LiveJiraCloudE2ETest` (opt-in, env-var-gated, real Jira
@@ -132,7 +144,21 @@ Enforced by the build, not optional:
 - **Check `docs/adr/` before "fixing" code that looks wrong.** Architecture decisions are recorded
   there in MADR format (`docs/adr/README.md` has the index and template) - some of this code looks
   like a plain bug and is not. If you make a decision worth keeping, or reject a reasonable alternative for a
-  non-obvious reason, add a record.
+  non-obvious reason, add a record. Take the next unused number (check open PRs too), add it to
+  the index in the same change, and keep its `Status:` in sync with the index.
+- **Close what you start.** HTTP clients, sessions and executors start threads, and nothing
+  disposes them today. Don't make them per site, per factory or per credential without closing the
+  replaced instance, plus a thread-count test. Read ADR 0006 first.
+- Prefer core's `AsyncPeriodicWork`/`PeriodicWork`/`Timer.get()` over new thread pools. A
+  dedicated pool needs named daemon threads (`NamingThreadFactory`, `DaemonThreadFactory`).
+- **Persisted classes are API.** Don't change what a constructor parameter means. Rename or
+  remove fields per the
+  [backward-compatibility recipe](https://www.jenkins.io/doc/developer/persistence/backward-compatibility/)
+  (old field `transient`, migrate in `readResolve`); removals follow ADR 0005.
+- Annotate `transient` fields that `readResolve` reads with `@XStreamDeserializable`, and
+  runtime-only `transient` state with `@XStreamNotDeserializable`
+  ([why](https://www.jenkins.io/doc/developer/persistence/xstream-transient-fields/)). Our baseline
+  predates them: declare local copies (matched by simple name).
 - New `catch` blocks around Jira REST calls should re-interrupt on `InterruptedException` and log
   via a deferred `Supplier`, not eager string concatenation (see SonarCloud section below for why):
   ```java
@@ -183,5 +209,9 @@ for the actual failing conditions, use the SonarQube MCP tools
 - Write issue and PR descriptions, and comments, in **GitHub-flavored Markdown** — headings,
   fenced code blocks with a language tag, bullet/numbered lists, tables, and task lists
   (`- [ ]`) — rather than dense unformatted paragraphs.
+- One concern per PR; security fixes go in their own PR.
+- No experimental or temporary commits in PRs meant to merge; use a separate draft PR.
+- Pin GitHub Actions by full commit SHA with a version comment
+  (`uses: owner/action@<sha> # v1.2.3`).
 - Confirm the SonarCloud quality gate (above) passes before considering a PR done.
 - Commit message length max 79 chars.
