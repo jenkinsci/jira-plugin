@@ -87,8 +87,10 @@ mvn test -Dtest='JiraRestServiceWireMockTest,LiveJiraCloudE2ETest' -DfailIfNoTes
 - Unit tests (most of `src/test/java/hudson/plugins/jira/`) mock `ExtendedJiraRestClient` and
   its sub-clients directly with Mockito 5 — no real HTTP.
 - Keep tests in the same package as the class under test. Don't make production members
-  `public` for tests; if unavoidable, add `@Restricted(NoExternalUse.class)`. To separate unit
-  and `@WithJenkins` tests, use JUnit 5 `@Tag`, not packages.
+  `public` for tests; if unavoidable, add `@Restricted(NoExternalUse.class)`.
+- `@WithJenkins` is the marker for tests that boot Jenkins; don't add packages or `@Tag`s for
+  that. Put Mockito-only tests in a class without `@WithJenkins` (e.g. `JiraSiteUnitTest` next
+  to `JiraSiteTest`).
 - Keep Jenkins proxy support (proxy, no-proxy hosts, proxy credentials) covered by a test that
   sends a real request through the vendored client.
 - `src/test/java/hudson/plugins/jira/wiremock/` is a real-wire-format integration suite:
