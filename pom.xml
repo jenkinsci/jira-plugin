@@ -4,7 +4,7 @@
   <parent>
     <groupId>org.jenkins-ci.plugins</groupId>
     <artifactId>plugin</artifactId>
-    <version>6.2236.v12dd4c483242</version>
+    <version>6.2250.va_d01d559a_209</version>
     <relativePath />
   </parent>
 
@@ -46,7 +46,7 @@
   </issueManagement>
 
   <properties>
-    <revision>3.23</revision>
+    <revision>3.24</revision>
     <changelist>-SNAPSHOT</changelist>
     <gitHubRepo>jenkinsci/${project.artifactId}-plugin</gitHubRepo>
     <hpi.bundledArtifacts>atlassian-event,atlassian-httpclient-api,atlassian-util-concurrent,fugue,jira-rest-java-client-api,jira-rest-java-client-core,maven-artifact,plexus-utils,sal-api</hpi.bundledArtifacts>
@@ -67,7 +67,7 @@
       <dependency>
         <groupId>io.jenkins.tools.bom</groupId>
         <artifactId>bom-${jenkins.baseline}.x</artifactId>
-        <version>7134.vc450c4b_83de0</version>
+        <version>7280.ve2096dda_41b_9</version>
         <type>pom</type>
         <scope>import</scope>
       </dependency>
@@ -247,7 +247,7 @@
     <dependency>
       <groupId>org.apache.maven</groupId>
       <artifactId>maven-artifact</artifactId>
-      <version>3.10.0</version>
+      <version>3.10.2</version>
       <exclusions>
         <!-- Provided by commons-lang3-api plugin -->
         <exclusion>
@@ -283,7 +283,7 @@
     <dependency>
       <groupId>org.jenkins-ci.plugins</groupId>
       <artifactId>p4</artifactId>
-      <version>1.18.0</version>
+      <version>1.18.1</version>
       <optional>true</optional>
       <exclusions>
         <exclusion>
