@@ -39,8 +39,6 @@ import java.util.concurrent.TimeoutException;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang3.StringUtils;
 import org.jenkinsci.Symbol;
-import org.kohsuke.accmod.Restricted;
-import org.kohsuke.accmod.restrictions.NoExternalUse;
 import org.kohsuke.stapler.AncestorInPath;
 import org.kohsuke.stapler.DataBoundConstructor;
 import org.kohsuke.stapler.DataBoundSetter;
@@ -88,8 +86,7 @@ public class JiraIssueParameterDefinition extends ParameterDefinition {
         return getIssues(job);
     }
 
-    @Restricted(NoExternalUse.class)
-    public List<JiraIssueParameterDefinition.Result> getIssues(Job<?, ?> job) {
+    List<JiraIssueParameterDefinition.Result> getIssues(Job<?, ?> job) {
         JiraSite site = JiraSite.get(job);
         if (site == null) {
             throw new IllegalStateException(

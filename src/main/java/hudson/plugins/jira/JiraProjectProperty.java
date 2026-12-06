@@ -14,8 +14,6 @@ import hudson.util.ListBoxModel;
 import java.util.List;
 import java.util.stream.Stream;
 import jenkins.model.Jenkins;
-import org.kohsuke.accmod.Restricted;
-import org.kohsuke.accmod.restrictions.NoExternalUse;
 import org.kohsuke.stapler.AncestorInPath;
 import org.kohsuke.stapler.DataBoundConstructor;
 import org.kohsuke.stapler.interceptor.RequirePOST;
@@ -75,8 +73,7 @@ public class JiraProjectProperty extends JobProperty<Job<?, ?>> {
     @Extension
     public static final class DescriptorImpl extends JobPropertyDescriptor {
         @Deprecated
-        @Restricted(NoExternalUse.class)
-        public transient List<JiraSite> sites;
+        protected transient List<JiraSite> sites;
 
         @Override
         @SuppressWarnings("unchecked")

@@ -11,8 +11,6 @@ import java.util.Optional;
 import java.util.logging.Logger;
 import org.apache.commons.lang3.StringUtils;
 import org.joda.time.DateTime;
-import org.kohsuke.accmod.Restricted;
-import org.kohsuke.accmod.restrictions.NoExternalUse;
 
 /**
  * used by JiraReleaseVersionUpdaterBuilder to mark a version as released
@@ -21,8 +19,7 @@ public class VersionReleaser {
 
     private static final Logger LOGGER = Logger.getLogger(VersionReleaser.class.getName());
 
-    @Restricted(NoExternalUse.class)
-    public boolean perform(
+    protected boolean perform(
             Job<?, ?> project,
             String jiraProjectKey,
             String jiraRelease,
@@ -102,8 +99,7 @@ public class VersionReleaser {
         }
     }
 
-    @Restricted(NoExternalUse.class)
-    public JiraSite getSiteForProject(Job<?, ?> project) {
+    protected JiraSite getSiteForProject(Job<?, ?> project) {
         return JiraSite.get(project);
     }
 }

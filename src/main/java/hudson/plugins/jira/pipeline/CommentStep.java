@@ -16,8 +16,6 @@ import org.jenkinsci.plugins.workflow.steps.StepContext;
 import org.jenkinsci.plugins.workflow.steps.StepDescriptor;
 import org.jenkinsci.plugins.workflow.steps.StepExecution;
 import org.jenkinsci.plugins.workflow.steps.SynchronousNonBlockingStepExecution;
-import org.kohsuke.accmod.Restricted;
-import org.kohsuke.accmod.restrictions.NoExternalUse;
 import org.kohsuke.stapler.DataBoundConstructor;
 
 /**
@@ -85,9 +83,8 @@ public class CommentStep extends Step {
             this.step = step;
         }
 
-        @Restricted(NoExternalUse.class)
         @Override
-        public Void run() throws Exception {
+        protected Void run() throws Exception {
             JiraSite site = JiraSite.get(getContext().get(Run.class).getParent());
             if (site == null) {
                 return null;

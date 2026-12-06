@@ -20,8 +20,6 @@ import java.util.HashMap;
 import java.util.Map;
 import jenkins.tasks.SimpleBuildWrapper;
 import org.jenkinsci.Symbol;
-import org.kohsuke.accmod.Restricted;
-import org.kohsuke.accmod.restrictions.NoExternalUse;
 import org.kohsuke.stapler.DataBoundConstructor;
 
 public class JiraCreateReleaseNotes extends SimpleBuildWrapper {
@@ -103,8 +101,7 @@ public class JiraCreateReleaseNotes extends SimpleBuildWrapper {
         this.jiraRelease = jiraRelease;
     }
 
-    @Restricted(NoExternalUse.class)
-    public JiraSite getSiteForProject(Job<?, ?> project) {
+    JiraSite getSiteForProject(Job<?, ?> project) {
         return JiraSite.get(project);
     }
 

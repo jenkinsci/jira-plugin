@@ -29,8 +29,6 @@ import java.util.logging.Logger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.apache.commons.lang3.StringUtils;
-import org.kohsuke.accmod.Restricted;
-import org.kohsuke.accmod.restrictions.NoExternalUse;
 
 /**
  * Connection to Jira.
@@ -54,8 +52,7 @@ public class JiraSession {
 
     private final Integer maxIssuesFromJqlSearch;
 
-    @Restricted(NoExternalUse.class)
-    public JiraSession(JiraSite site, JiraRestService jiraRestService) {
+    /* package */ JiraSession(JiraSite site, JiraRestService jiraRestService) {
         this.service = jiraRestService;
         this.jiraSiteName = site.getName();
         this.maxIssuesFromJqlSearch = site.getMaxIssuesFromJqlSearch();

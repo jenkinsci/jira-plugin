@@ -20,8 +20,6 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import net.sf.json.JSONObject;
 import org.jenkinsci.Symbol;
-import org.kohsuke.accmod.Restricted;
-import org.kohsuke.accmod.restrictions.NoExternalUse;
 import org.kohsuke.stapler.AncestorInPath;
 import org.kohsuke.stapler.DataBoundConstructor;
 import org.kohsuke.stapler.QueryParameter;
@@ -81,8 +79,7 @@ public class JiraVersionParameterDefinition extends ParameterDefinition {
         return getVersions(contextJob);
     }
 
-    @Restricted(NoExternalUse.class)
-    public List<JiraVersionParameterDefinition.Result> getVersions(Job<?, ?> contextJob) {
+    List<JiraVersionParameterDefinition.Result> getVersions(Job<?, ?> contextJob) {
         JiraSite site = JiraSite.get(contextJob);
         if (site == null) {
             throw new IllegalStateException(

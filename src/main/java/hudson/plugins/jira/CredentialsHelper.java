@@ -28,8 +28,6 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import jenkins.model.Jenkins;
 import org.apache.commons.lang3.StringUtils;
-import org.kohsuke.accmod.Restricted;
-import org.kohsuke.accmod.restrictions.NoExternalUse;
 
 /**
  * Helper class for vary credentials operations.
@@ -40,8 +38,7 @@ public class CredentialsHelper {
     private static final Logger LOGGER = Logger.getLogger(CredentialsHelper.class.getName());
 
     @CheckForNull
-    @Restricted(NoExternalUse.class)
-    public static StandardUsernamePasswordCredentials lookupSystemCredentials(
+    protected static StandardUsernamePasswordCredentials lookupSystemCredentials(
             @CheckForNull String credentialsId, @CheckForNull URL url) {
         if (credentialsId == null) {
             return null;
@@ -56,8 +53,7 @@ public class CredentialsHelper {
                 CredentialsMatchers.withId(credentialsId));
     }
 
-    @Restricted(NoExternalUse.class)
-    public static StandardUsernamePasswordCredentials migrateCredentials(
+    protected static StandardUsernamePasswordCredentials migrateCredentials(
             @NonNull String username, String password, @CheckForNull URL url) throws FormException {
         List<StandardUsernamePasswordCredentials> credentials = CredentialsMatchers.filter(
                 CredentialsProvider.lookupCredentials(

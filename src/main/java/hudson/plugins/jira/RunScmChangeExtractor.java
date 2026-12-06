@@ -12,8 +12,6 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import org.kohsuke.accmod.Restricted;
-import org.kohsuke.accmod.restrictions.NoExternalUse;
 
 public class RunScmChangeExtractor {
 
@@ -47,8 +45,7 @@ public class RunScmChangeExtractor {
      * @return collection of scm ChangeLogSet entries
      */
     @SuppressWarnings("unchecked")
-    @Restricted(NoExternalUse.class)
-    public static List<ChangeLogSet<? extends Entry>> getChangesUsingReflection(Run<?, ?> run) {
+    static List<ChangeLogSet<? extends Entry>> getChangesUsingReflection(Run<?, ?> run) {
         Method getChangeSetMethod = null;
         for (Method method : run.getClass().getMethods()) {
             if (method.getName().equals(GET_CHANGESET_METHOD) && List.class.isAssignableFrom(method.getReturnType())) {

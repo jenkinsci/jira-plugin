@@ -7,8 +7,6 @@ import java.net.URI;
 import java.util.List;
 import java.util.Locale;
 import java.util.logging.Logger;
-import org.kohsuke.accmod.Restricted;
-import org.kohsuke.accmod.restrictions.NoExternalUse;
 
 public class ExtendedAsynchronousJiraRestClient extends AsynchronousJiraRestClient implements ExtendedJiraRestClient {
 
@@ -39,8 +37,7 @@ public class ExtendedAsynchronousJiraRestClient extends AsynchronousJiraRestClie
         extendedMyPermissionsRestClient = new ExtendedAsynchronousMyPermissionsRestClient(baseUri, httpClient);
     }
 
-    @Restricted(NoExternalUse.class)
-    public static boolean isCloudUri(URI uri) {
+    static boolean isCloudUri(URI uri) {
         String host = uri.getHost().toLowerCase(Locale.ROOT);
         return CLOUD_DOMAINS.stream().anyMatch(host::contains)
                 && DATA_CENTER_DOMAINS.stream().noneMatch(host::contains);
