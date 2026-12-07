@@ -5,6 +5,7 @@ import com.cloudbees.hudson.plugins.folder.AbstractFolderProperty;
 import com.cloudbees.hudson.plugins.folder.AbstractFolderPropertyDescriptor;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import hudson.Extension;
+import hudson.Util;
 import hudson.model.ItemGroup;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -43,17 +44,13 @@ public class JiraFolderProperty extends AbstractFolderProperty<AbstractFolder<?>
      */
     @Deprecated
     public void setSites(JiraSite site) {
-        if (sites == null || sites.isEmpty()) {
-            sites = new ArrayList<>();
-        } else if (!(sites instanceof ArrayList)) {
-            sites = new ArrayList<>(sites);
-        }
+        sites = new ArrayList<>(Util.fixNull(sites));
         sites.add(site);
     }
 
     @DataBoundSetter
     public void setSites(List<JiraSite> sites) {
-        this.sites = sites == null ? Collections.emptyList() : sites;
+        this.sites = new ArrayList<>(Util.fixNull(sites));
     }
 
     /**

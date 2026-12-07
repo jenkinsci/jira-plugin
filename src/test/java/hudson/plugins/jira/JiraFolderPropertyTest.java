@@ -30,13 +30,15 @@ public class JiraFolderPropertyTest {
         list.add(new JiraSite("https://test.com"));
         JiraFolderProperty foo = new JiraFolderProperty();
         foo.setSites(list);
-        foo.setSites(new JiraSite("https://otherTest.com"));
+        JiraSite otherSite = new JiraSite("https://otherTest.com");
+        foo.setSites(otherSite);
         d.getProperties().add(foo);
         r.configRoundtrip(d);
         JiraFolderProperty prop = d.getProperties().get(JiraFolderProperty.class);
         assertNotNull(prop);
         List<JiraSite> actual = Arrays.asList(prop.getSites());
-        r.assertEqualDataBoundBeans(list, actual);
+        List<JiraSite> expected = Arrays.asList(new JiraSite("https://test.com"), otherSite);
+        r.assertEqualDataBoundBeans(expected, actual);
     }
 
     @Test
@@ -101,6 +103,8 @@ public class JiraFolderPropertyTest {
         property.setSites(list);
         JiraSite second = new JiraSite("https://second.com");
         property.setSites(second);
+        assertEquals(List.of(first), list);
+        list.add(new JiraSite("https://caller-only.com"));
         JiraSite[] sites = property.getSites();
         assertNotNull(sites);
         assertEquals(2, sites.length);
