@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import com.atlassian.httpclient.api.factory.HttpClientOptions;
 import com.cloudbees.plugins.credentials.common.StandardUsernamePasswordCredentials;
 import hudson.model.Descriptor.FormException;
 import hudson.model.Job;
@@ -14,6 +15,7 @@ import hudson.plugins.jira.model.JiraIssue;
 import hudson.util.XStream2;
 import java.net.MalformedURLException;
 import java.net.URL;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -153,5 +155,17 @@ class JiraSiteUnitTest {
         JiraSite jiraSite = new JiraSite(new URL("https://example1.org/").toExternalForm());
         jiraSite.setMaxIssuesFromJqlSearch(6000);
         assertEquals(5000, jiraSite.getMaxIssuesFromJqlSearch());
+    }
+
+    @Test
+    void httpClientOptionsMapConnectAndReadTimeouts() {
+        JiraSite jiraSite = new JiraSite(exampleOrg.toExternalForm());
+        jiraSite.setTimeout(7);
+        jiraSite.setReadTimeout(42);
+
+        HttpClientOptions options = jiraSite.getHttpClientOptions();
+
+        assertEquals(TimeUnit.SECONDS.toMillis(7), options.getConnectionTimeout());
+        assertEquals(TimeUnit.SECONDS.toMillis(42), options.getSocketTimeout());
     }
 }

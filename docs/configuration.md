@@ -123,6 +123,18 @@ Jira Data Center/Server supports both a traditional username+password login and,
 
 Connection failing? See [Troubleshooting](troubleshooting.md).
 
+## Timeouts
+
+Each Jira site has two timeouts under **Advanced**, both in seconds:
+
+- **Connection timeout** (default `10`): how long to wait for the TCP connection to Jira to open.
+- **Read timeout** (default `30`): how long to wait for data on an open connection. Raise it if slow
+  JQL searches or large changelogs fail with `SocketTimeoutException`.
+
+All sites currently share one HTTP client, built from the timeouts of the first site that connects
+after Jenkins starts. Until [#1199](https://github.com/jenkinsci/jira-plugin/pull/1199) lands,
+restart Jenkins after changing either value, and keep the values the same on every site.
+
 ## System Properties
 
 Some plugin behaviour is only changeable globally, by overriding
