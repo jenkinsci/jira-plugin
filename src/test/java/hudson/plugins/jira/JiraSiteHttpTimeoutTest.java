@@ -84,9 +84,13 @@ class JiraSiteHttpTimeoutTest {
         }
 
         @Override
-        public void setThreadLocalContext(Void context) {}
+        public void setThreadLocalContext(Void context) {
+            // The test client carries no thread-local context.
+        }
 
         @Override
-        public void clearThreadLocalContext() {}
+        public void clearThreadLocalContext() {
+            // Nothing was set, so there is nothing to clear.
+        }
     }
 }
