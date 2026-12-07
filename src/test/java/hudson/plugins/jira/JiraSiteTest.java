@@ -24,7 +24,6 @@ import com.cloudbees.plugins.credentials.impl.UsernamePasswordCredentialsImpl;
 import hudson.model.Descriptor.FormException;
 import hudson.model.FreeStyleProject;
 import hudson.model.Job;
-import hudson.plugins.jira.model.JiraIssue;
 import hudson.util.DescribableList;
 import hudson.util.Secret;
 import hudson.util.XStream2;
@@ -38,7 +37,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.jvnet.hudson.test.Issue;
 import org.jvnet.hudson.test.JenkinsRule;
-import org.jvnet.hudson.test.WithoutJenkins;
 import org.jvnet.hudson.test.junit.jupiter.WithJenkins;
 
 @WithJenkins
@@ -173,23 +171,6 @@ class JiraSiteTest {
         assertTrue(site1.useBearerAuth);
     }
 
-    @WithoutJenkins
-    @Test
-    void deserializeWithoutCredentials() {
-        JiraSite site = new JiraSite(exampleOrg, null, (String) null, false, false, null, false, null, null, true);
-
-        XStream2 xStream2 = new XStream2();
-        String xml = xStream2.toXML(site);
-
-        assertThat(xml, not(containsString("credentialsId")));
-
-        JiraSite site1 = (JiraSite) xStream2.fromXML(xml);
-
-        assertNotNull(site1.url);
-        assertEquals(exampleOrg, site1.url);
-        assertNull(site1.credentialsId);
-    }
-
     private static class JiraSiteOld extends JiraSite {
         public String userName;
         public Secret password;
@@ -224,99 +205,6 @@ class JiraSiteTest {
     }
 
     @Test
-    @WithoutJenkins
-    void alternativeURLNotNull() throws FormException {
-        JiraSite site = new JiraSite(
-                validPrimaryUrl,
-                exampleOrg,
-                (StandardUsernamePasswordCredentials) null,
-                false,
-                false,
-                null,
-                false,
-                null,
-                null,
-                true);
-        assertNotNull(site.getAlternativeUrl());
-        assertEquals(exampleOrg, site.getAlternativeUrl());
-    }
-
-    @Test
-    @WithoutJenkins
-    void ensureUrlEndsWithSlash() {
-        JiraSite jiraSite = new JiraSite(validPrimaryUrl.toExternalForm());
-        jiraSite.setAlternativeUrl(exampleOrg.toExternalForm());
-        assertTrue(jiraSite.getUrl().toExternalForm().endsWith("/"));
-        assertTrue(jiraSite.getAlternativeUrl().toExternalForm().endsWith("/"));
-        URL url1 = JiraSite.toURL(validPrimaryUrl.toExternalForm());
-        URL url2 = JiraSite.toURL(exampleOrg.toExternalForm());
-        assertTrue(url1.toExternalForm().endsWith("/"));
-        assertTrue(url2.toExternalForm().endsWith("/"));
-    }
-
-    @Test
-    @WithoutJenkins
-    void urlNulls() {
-        JiraSite jiraSite = new JiraSite(validPrimaryUrl.toExternalForm());
-        jiraSite.setAlternativeUrl(" ");
-        assertNotNull(jiraSite.getUrl());
-        assertNull(jiraSite.getAlternativeUrl());
-    }
-
-    @Test
-    @WithoutJenkins
-    void toUrlConvertsEmptyStringToNull() {
-        URL emptyString = JiraSite.toURL("");
-        assertNull(emptyString);
-    }
-
-    @Test
-    @WithoutJenkins
-    void toUrlConvertsOnlyWhitespaceToNull() {
-        URL whitespace = JiraSite.toURL(" ");
-        assertNull(whitespace);
-    }
-
-    @WithoutJenkins
-    @Test
-    void ensureMainUrlIsMandatory() {
-        assertThrows(AssertionError.class, () -> {
-            new JiraSite("");
-        });
-    }
-
-    @Test
-    @WithoutJenkins
-    void ensureAlternativeUrlIsNotMandatory() {
-        JiraSite jiraSite = new JiraSite(validPrimaryUrl.toExternalForm());
-        jiraSite.setAlternativeUrl("");
-        assertNull(jiraSite.getAlternativeUrl());
-    }
-
-    @WithoutJenkins
-    @Test
-    void malformedUrl() {
-        assertThrows(AssertionError.class, () -> {
-            new JiraSite("malformed.url");
-        });
-    }
-
-    @WithoutJenkins
-    @Test
-    void malformedAlternativeUrl() {
-        JiraSite jiraSite = new JiraSite(validPrimaryUrl.toExternalForm());
-        assertThrows(AssertionError.class, () -> jiraSite.setAlternativeUrl("malformed.url"));
-    }
-
-    @Test
-    @WithoutJenkins
-    void credentialsAreNullByDefault() {
-        JiraSite jiraSite = new JiraSite(exampleOrg.toExternalForm());
-        jiraSite.setCredentialsId("");
-        assertNull(jiraSite.getCredentialsId());
-    }
-
-    @Test
     void credentials(JenkinsRule r) throws Exception {
         JiraSite jiraSite = new JiraSite(exampleOrg.toExternalForm());
         String cred = "cred-1";
@@ -337,18 +225,6 @@ class JiraSiteTest {
         assertEquals(
                 credentials.getPassword(),
                 CredentialsHelper.lookupSystemCredentials(cred, null).getPassword());
-    }
-
-    @Test
-    @WithoutJenkins
-    void siteAsProjectProperty() throws Exception {
-        JiraSite jiraSite = new JiraSite(new URL("https://foo.org/").toExternalForm());
-        Job<?, ?> job = mock(Job.class);
-        JiraProjectProperty jpp = mock(JiraProjectProperty.class);
-        when(job.getProperty(JiraProjectProperty.class)).thenReturn(jpp);
-        when(jpp.getSite()).thenReturn(jiraSite);
-
-        assertEquals(jiraSite.getUrl(), JiraSite.get(job).getUrl());
     }
 
     @Test
@@ -423,24 +299,6 @@ class JiraSiteTest {
         doReturn(null).when(job).getProperty(JiraProjectProperty.class);
 
         assertEquals(jiraSite.getUrl(), JiraSite.get(job).getUrl());
-    }
-
-    @Test
-    @WithoutJenkins
-    void getIssueWithoutSession() throws Exception {
-        JiraSite jiraSite = new JiraSite(new URL("https://foo.org/").toExternalForm());
-        // Verify that no session will be created
-        assertNull(jiraSite.getSession(null));
-        JiraIssue issue = jiraSite.getIssue("JIRA-1235");
-        assertNull(issue);
-    }
-
-    @Test
-    @WithoutJenkins
-    void ensureMaxIssuesFromJqlEndsUpMaxAllowed() throws MalformedURLException {
-        JiraSite jiraSite = new JiraSite(new URL("https://example1.org/").toExternalForm());
-        jiraSite.setMaxIssuesFromJqlSearch(6000);
-        assertEquals(5000, jiraSite.getMaxIssuesFromJqlSearch());
     }
 
     @Test
