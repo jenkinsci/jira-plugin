@@ -69,7 +69,8 @@ abstract class AbstractJiraRestServiceContractTest {
     /** Verifies the version released by {@link #releaseVersionMarksVersionReleased()} is now released. */
     protected abstract void assertVersionReleased(ExtendedVersion version) throws Exception;
 
-    protected static String uniqueName(String prefix) {
+    /** Name for data a test creates, unique per run. */
+    protected String uniqueName(String prefix) {
         return prefix + "-" + System.currentTimeMillis();
     }
 
