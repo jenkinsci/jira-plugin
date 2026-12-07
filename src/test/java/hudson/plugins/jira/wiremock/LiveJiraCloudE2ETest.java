@@ -1,5 +1,7 @@
 package hudson.plugins.jira.wiremock;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.atlassian.jira.rest.client.api.domain.Comment;
@@ -7,7 +9,18 @@ import com.atlassian.jira.rest.client.api.domain.Issue;
 import com.atlassian.jira.rest.client.api.domain.IssueType;
 import hudson.plugins.jira.JiraSite;
 import hudson.plugins.jira.extension.ExtendedVersion;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Base64;
 import java.util.Collections;
+import java.util.List;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.jvnet.hudson.test.JenkinsRule;
 
@@ -16,20 +29,59 @@ import org.jvnet.hudson.test.JenkinsRule;
  * test instance referenced in {@code CONTRIBUTING.md}), for validating or refreshing
  * {@link JiraRestServiceWireMockTest}'s stub shapes when the Jira API contract changes.
  * <p>
- * Disabled by default. Running it creates real issues and versions in the target project (this
- * plugin has no delete-issue/delete-version API to clean them up with), so point it at a
- * disposable project, not a production one. To run it locally:
+ * Disabled by default. Running it creates real issues and versions in the target project, so point
+ * it at a disposable project, not a production one. Every run tags its issues with a time-based
+ * {@link #RUN_LABEL}, also used as the suffix of its version names. With
+ * {@code JIRA_LIVE_CLEANUP=true} it deletes them after each test; without it they are kept, so a
+ * release run leaves a trail to look at. To run it locally:
  * <pre>
  * JIRA_LIVE_TEST=true \
  * JIRA_LIVE_URL=https://your-instance.atlassian.net/ \
  * JIRA_LIVE_USER=you@example.com \
  * JIRA_LIVE_TOKEN=your-api-token \
  * JIRA_LIVE_PROJECT_KEY=SANDBOX \
+ * JIRA_LIVE_CLEANUP=true \
  * mvn test -Dtest=LiveJiraCloudE2ETest
  * </pre>
  */
 @EnabledIfEnvironmentVariable(named = "JIRA_LIVE_TEST", matches = "true")
 class LiveJiraCloudE2ETest extends AbstractJiraRestServiceContractTest {
+
+    static final String RUN_LABEL = "e2e-"
+            + DateTimeFormatter.ofPattern("yyMMddHHmmss")
+                    .withZone(ZoneOffset.UTC)
+                    .format(Instant.now());
+
+    private final List<String> createdIssueKeys = new ArrayList<>();
+
+    /** Deletes what the test created; the plugin has no delete API, so this calls Jira directly. */
+    @AfterEach
+    void deleteCreatedData() throws Exception {
+        if (!Boolean.parseBoolean(System.getenv("JIRA_LIVE_CLEANUP"))) {
+            return;
+        }
+        List<String> paths = new ArrayList<>();
+        createdIssueKeys.forEach(key -> paths.add("issue/" + key + "?deleteSubtasks=true"));
+        session.service.getVersions(projectKey()).stream()
+                .filter(version -> version.getName().endsWith("-" + RUN_LABEL))
+                .forEach(version -> paths.add("version/" + version.getId()));
+
+        String url = requireEnv("JIRA_LIVE_URL");
+        String baseUrl = url.endsWith("/") ? url : url + "/";
+        String credentials = requireEnv("JIRA_LIVE_USER") + ":" + requireEnv("JIRA_LIVE_TOKEN");
+        String authorization = "Basic " + Base64.getEncoder().encodeToString(credentials.getBytes(UTF_8));
+        try (HttpClient http = HttpClient.newHttpClient()) {
+            for (String path : paths) {
+                HttpRequest request = HttpRequest.newBuilder(URI.create(baseUrl + "rest/api/2/" + path))
+                        .header("Authorization", authorization)
+                        .DELETE()
+                        .build();
+                int status = http.send(request, HttpResponse.BodyHandlers.discarding())
+                        .statusCode();
+                assertEquals(204, status, "DELETE " + path + " failed, check the Delete issues permission");
+            }
+        }
+    }
 
     @Override
     protected JiraSite site(JenkinsRule j) throws Exception {
@@ -62,7 +114,14 @@ class LiveJiraCloudE2ETest extends AbstractJiraRestServiceContractTest {
                 summary,
                 issueType.getId(),
                 null);
+        createdIssueKeys.add(created.getKey());
+        session.service.setIssueLabels(created.getKey(), List.of(RUN_LABEL));
         return created.getKey();
+    }
+
+    @Override
+    protected String uniqueName(String prefix) {
+        return prefix + "-" + RUN_LABEL;
     }
 
     @Override
