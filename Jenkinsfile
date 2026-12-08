@@ -1,4 +1,4 @@
-@Library('pipeline-library@pull/1069/head') _
+@Library('pipeline-library@feature/sonar-support') _
 
 /*
  See the documentation for more options:
