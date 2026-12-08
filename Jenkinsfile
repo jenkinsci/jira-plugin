@@ -1,4 +1,4 @@
-@Library('pipeline-library@pull/1069/head') _ // TODO remove after testing
+@Library('pipeline-library@pull/1069/head') _
 
 /*
  See the documentation for more options:
