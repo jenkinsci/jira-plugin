@@ -1,0 +1,47 @@
+name: PR labels
+
+# Labels drive the release notes and whether CD releases at all.
+# See docs/adr/0008-requiring-a-changelog-label-on-pull-requests.md.
+#
+# Plain `pull_request`, never `pull_request_target`: the action only reads the
+# PR's labels, so no write token, checkout or secret is needed
+# (docs/adr/0001-sonarcloud-analysis-for-fork-prs.md).
+
+on:
+  pull_request:
+    types: [ opened, reopened, labeled, unlabeled, synchronize ]
+
+permissions:
+  issues: read
+  pull-requests: read
+
+jobs:
+  label:
+    name: Changelog label
+    runs-on: ubuntu-latest
+    steps:
+      - uses: mheap/github-action-required-labels@23e10fde7e062233401931a0eece796cd9bf3177 # v5.6.0
+        with:
+          mode: minimum
+          count: 1
+          # Labels that .github/release-drafter.yml (via jenkinsci/.github) files
+          # under a changelog category, plus skip-changelog to leave a PR out.
+          labels: |
+            breaking
+            removed
+            deprecated
+            major-rfe
+            major-bug
+            regression
+            bug
+            feature
+            enhancement
+            localization
+            documentation
+            developer
+            internal
+            maintenance
+            test
+            dependencies
+            skip-changelog
+          message: "Add a changelog label before merging. Requires {{errorString}} {{count}} of: {{ provided }}. Found: {{ applied }}."

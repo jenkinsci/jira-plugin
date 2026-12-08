@@ -2,17 +2,23 @@ _extends: github:jenkinsci/.github:/.github/release-drafter.yml
 name-template: $RESOLVED_VERSION
 tag-template: jira-$RESOLVED_VERSION
 
+# Only names the draft: under JEP-229 CD the published version comes from
+# Maven (ADR 0004). Use labels that exist here and that pr-labels.yml requires.
 version-resolver:
   major:
     labels:
-      - 'major'
       - 'breaking'
+      - 'removed'
   minor:
     labels:
-      - 'minor'
+      - 'major-rfe'
+      - 'feature'
+      - 'enhancement'
+      - 'deprecated'
       - 'dependencies'
   patch:
     labels:
-      - 'bugfix'
-      - 'patch'
+      - 'bug'
+      - 'major-bug'
+      - 'regression'
   default: minor
