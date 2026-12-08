@@ -455,6 +455,12 @@
               <goal>check</goal>
             </goals>
             <phase>verify</phase>
+            <configuration>
+              <failOnError>${spotbugs.failOnError}</failOnError>
+              <effort>${spotbugs.effort}</effort>
+              <threshold>${spotbugs.threshold}</threshold>
+              <onlyAnalyze>hudson.plugins.jira.*</onlyAnalyze>
+            </configuration>
           </execution>
         </executions>
       </plugin>

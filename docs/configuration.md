@@ -161,7 +161,7 @@ folder('my-project-folder') {
         jiraFolderProperty {
             sites {
                 jiraSite {
-                    url('[https://jira.example.com](https://jira.example.com)')
+                    url('https://jira.example.com')
                     credentialsId('jira-credentials-id')
                 }
             }
