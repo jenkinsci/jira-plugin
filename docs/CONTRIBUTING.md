@@ -51,6 +51,10 @@ No [mise](https://mise.jdx.dev)? Any JDK 17+ and Maven on your `PATH` works fine
   (`type(scope): subject`, e.g. `fix(rest): handle 404 from getIssue`; allowed types: `feat`, `fix`,
   `docs`, `style`, `refactor`, `test`, `chore`, `perf`) — the pre-commit hook from the Quick start
   enforces this for you.
+- Every PR needs a **changelog label** before it can merge (`bug`, `enhancement`, `documentation`,
+  `internal`, ..., or `skip-changelog`). The label picks the release-notes section and decides whether
+  the merge triggers a release. Contributors from forks can't set labels, so a maintainer adds one
+  during review.
 
 ## Building & testing
 

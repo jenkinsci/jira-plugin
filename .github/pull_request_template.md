@@ -1,5 +1,7 @@
 <!--
 Put an `x` into the [ ] to show you have filled the information
+
+A maintainer adds a changelog label (bug, enhancement, documentation, ...) before merging; CI checks for one.
 -->
 
 ### Related issue

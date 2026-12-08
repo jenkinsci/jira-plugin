@@ -197,6 +197,9 @@ for the actual failing conditions, use the SonarQube MCP tools
 
 - Title format: Conventional Commits — `<type>(<scope>): <subject>`, where type is one of
   `feat|fix|docs|style|refactor|test|chore|perf`.
+- Every PR needs a changelog label (`bug`, `enhancement`, `documentation`, `internal`, ... or
+  `skip-changelog`); `.github/workflows/pr-labels.yml` fails without one. Labels, not titles, decide
+  the release-notes category and whether CD releases (ADR 0008).
 - Always run `mvn spotless:apply` and `mvn clean test` before committing/opening a PR.
 - **Every PR ships a documentation change too.** If the change is user-visible — new behaviour, a new
   or renamed step parameter, a changed default, a changed failure mode — update the relevant
