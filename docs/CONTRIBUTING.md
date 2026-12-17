@@ -91,9 +91,13 @@ It runs against two backends:
   Opt-in and skipped by default; official maintainers can grant PR submitters access on a
   need-to-have basis. Useful for validating/refreshing the WireMock stub shapes when the Jira API
   contract changes. It also runs automatically as a release gate in the
-  [`cd.yaml`](../.github/workflows/cd.yaml) workflow, fed by the repo secrets `JIRA_LIVE_USER` /
-  `JIRA_LIVE_TOKEN` and the repo variables `JIRA_LIVE_URL` / `JIRA_LIVE_PROJECT_KEY` (see
+  [`cd.yaml`](../.github/workflows/cd.yaml) workflow, fed by the `jira-live-e2e` environment
+  secrets `JIRA_LIVE_USER` / `JIRA_LIVE_TOKEN` and the repo variables `JIRA_LIVE_URL` /
+  `JIRA_LIVE_PROJECT_KEY` (see
   [ADR 0009](adr/0009-live-jira-cloud-e2e-as-release-gate.md) for why there and not on every PR).
+  Pull requests to `wip/4.x` are the exception: they run it as the `Live Jira Cloud e2e` check, and
+  for PRs from forks a maintainer reviews the whole diff and approves each run first
+  ([ADR 0010](adr/0010-live-jira-cloud-e2e-on-4x-pull-requests.md)).
   To run it locally:
 
   ```sh
