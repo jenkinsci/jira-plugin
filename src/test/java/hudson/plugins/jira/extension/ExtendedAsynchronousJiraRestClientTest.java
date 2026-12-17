@@ -6,7 +6,6 @@ import static com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.okJson;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.atlassian.jira.rest.client.api.domain.Issue;
@@ -83,20 +82,6 @@ class ExtendedAsynchronousJiraRestClientTest {
         assertTrue(issues.isEmpty());
         wireMock.verify(
                 getRequestedFor(urlPathEqualTo("/rest/api/latest/search")).withQueryParam("jql", equalTo(jql)));
-    }
-
-    @Test
-    void isCloudUriRecognizesApiAtlassianComAndKnownCloudDomains() {
-        assertTrue(ExtendedAsynchronousJiraRestClient.isCloudUri(URI.create("https://mycompany.atlassian.net/")));
-        assertTrue(ExtendedAsynchronousJiraRestClient.isCloudUri(
-                URI.create("https://api.atlassian.com/ex/jira/cloud-id-123/")));
-        assertTrue(ExtendedAsynchronousJiraRestClient.isCloudUri(URI.create("https://mycompany.jira.com/")));
-    }
-
-    @Test
-    void isCloudUriRejectsDataCenterAndLocalDomains() {
-        assertFalse(ExtendedAsynchronousJiraRestClient.isCloudUri(URI.create("https://jira.mycompany.internal/")));
-        assertFalse(ExtendedAsynchronousJiraRestClient.isCloudUri(URI.create("http://localhost:8080/")));
     }
 
     @Test

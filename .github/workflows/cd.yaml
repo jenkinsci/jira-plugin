@@ -10,11 +10,11 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-java@dd06d9cba3e5552c54d9f8ea23572deb30010f7c # v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: corretto
           java-version: '21'
@@ -33,8 +33,18 @@ jobs:
           echo "::error::Latest commit's CI check is '${{ steps.verify-ci-status.outputs.result }}' - refusing to release."
           exit 1
 
+      - name: Run live Jira Cloud e2e suite before releasing
+        timeout-minutes: 15
+        env:
+          JIRA_LIVE_TEST: 'true'
+          JIRA_LIVE_URL: ${{ vars.JIRA_LIVE_URL }}
+          JIRA_LIVE_USER: ${{ secrets.JIRA_LIVE_USER }}
+          JIRA_LIVE_TOKEN: ${{ secrets.JIRA_LIVE_TOKEN }}
+          JIRA_LIVE_PROJECT_KEY: ${{ vars.JIRA_LIVE_PROJECT_KEY }}
+        run: mvn --batch-mode -ntp test -Dtest=LiveJiraCloudE2ETest
+
       - name: Draft the release jenkins-maven-cd-action will publish
-        uses: release-drafter/release-drafter@34d80673e067bdc0c24568d3af899c216adcfaa9 # v7
+        uses: release-drafter/release-drafter@978bb0b30c5ee8cdd332ced253758157150d43f0 # v7.10.0
         with:
           name: next
           tag: next

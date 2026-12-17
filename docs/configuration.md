@@ -123,6 +123,18 @@ Jira Data Center/Server supports both a traditional username+password login and,
 
 Connection failing? See [Troubleshooting](troubleshooting.md).
 
+## Timeouts
+
+Each Jira site has two timeouts under **Advanced**, both in seconds:
+
+- **Connection timeout** (default `10`): how long to wait for the TCP connection to Jira to open.
+- **Read timeout** (default `30`): how long to wait for data on an open connection. Raise it if slow
+  JQL searches or large changelogs fail with `SocketTimeoutException`.
+
+All sites currently share one HTTP client, built from the timeouts of the first site that connects
+after Jenkins starts. Until [#1199](https://github.com/jenkinsci/jira-plugin/pull/1199) lands,
+restart Jenkins after changing either value, and keep the values the same on every site.
+
 ## Folder-level Jira sites
 
 Jira sites are normally configured once globally, under **Manage Jenkins** -> **System** -> **Jira**.
@@ -132,8 +144,8 @@ property and define its sites there.
 
 For a given job the plugin picks the site in this order:
 
-1. The site selected on the job itself (**Jira site** on the job's configuration page), chosen from
-   the global list.
+1. The site selected on the job itself (**Jira site** on the job's configuration page), which can be
+   a global site or one from the folder chain.
 2. The first site found walking up the folder chain, nearest folder first, so a site on a subfolder
    wins over one on its parent.
 3. The single globally configured site, if there is exactly one.
@@ -142,10 +154,9 @@ For a given job the plugin picks the site in this order:
 A folder can hold more than one site, but **a job talks to exactly one of them**. Every step resolves
 its site through the order above and no step takes a site parameter, so a single pipeline cannot
 update issues on one instance and create a version on another. Which site a job gets is decided at
-configuration time, by the **Jira site** field on the job: leave it unset and the first site on the
-nearest folder wins; name one and that site is used, whether it comes from the folder or from the
-global list. Two jobs in the same folder can therefore target different instances, but one job
-cannot.
+configuration time: a job with no **Jira site** selected gets the first site on the nearest folder,
+while a selected site is used whether it comes from the folder or from the global list. Two jobs in
+the same folder can therefore target different instances, but one job cannot.
 
 The extra sites do widen what the forms offer: the **Jira site** dropdown on a job lists the global
 sites plus the folder's, and the **Issue Priority** and **Issue Type** dropdowns of the
@@ -164,9 +175,10 @@ unclassified:
       - url: "https://jira.example.com/"
 ```
 
-Folder sites are not reachable from a JCasC document. JCasC only creates items through the `jobs:`
-element contributed by the Job DSL plugin, and there is no Job DSL binding for the **Associated
-Jira** property. Build them from a Groovy init script in `$JENKINS_HOME/init.groovy.d/` instead:
+Folder sites live on the folder, not under `unclassified`. To define them as code, either create the
+folder with Job DSL, whose generated syntax covers the **Associated Jira** property
+([#1225](https://github.com/jenkinsci/jira-plugin/issues/1225)), or run a Groovy init script from
+`$JENKINS_HOME/init.groovy.d/`:
 
 ```groovy
 import com.cloudbees.hudson.plugins.folder.Folder
@@ -177,16 +189,17 @@ import jenkins.model.Jenkins
 def folder = Jenkins.get().getItemByFullName('platform', Folder)
 
 def property = new JiraFolderProperty()
-property.setSites([new JiraSite('https://issues.example.org/')])   // set the list
-property.setSites(new JiraSite('https://jira.example.com/'))       // append another site
+property.setSites([
+    new JiraSite('https://issues.example.org/'),
+    new JiraSite('https://jira.example.com/'),
+])
 
 folder.properties.replace(property)
 folder.save()
 ```
 
-`setSites(List)` replaces the list, `setSites(site)` appends one, and both take their own copy, so
-the list you pass in stays yours and the script can run against a freshly created folder or an
-existing one.
+`setSites` replaces any sites already on the property, so the script can run against a freshly
+created folder or an existing one.
 
 ## System Properties
 

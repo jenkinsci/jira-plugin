@@ -73,6 +73,7 @@ import java.util.logging.Logger;
 import java.util.regex.Pattern;
 import javax.annotation.PreDestroy;
 import jenkins.model.Jenkins;
+import org.jenkinsci.Symbol;
 import org.kohsuke.stapler.AncestorInPath;
 import org.kohsuke.stapler.DataBoundConstructor;
 import org.kohsuke.stapler.DataBoundSetter;
@@ -757,7 +758,7 @@ public class JiraSite extends AbstractDescribableImpl<JiraSite> {
      */
     JiraSession createSession(Item item, boolean uiValidation) {
         ItemGroup itemGroup = map(item);
-        item = itemGroup instanceof Folder ? ((Folder) itemGroup) : item;
+        item = itemGroup instanceof Folder folder ? folder : item;
 
         StandardUsernamePasswordCredentials credentials = resolveCredentials(item, uiValidation);
 
@@ -820,8 +821,8 @@ public class JiraSite extends AbstractDescribableImpl<JiraSite> {
 
     protected HttpClientOptions getHttpClientOptions() {
         final HttpClientOptions options = new HttpClientOptions();
-        options.setRequestTimeout(readTimeout, TimeUnit.SECONDS);
-        options.setSocketTimeout(timeout, TimeUnit.SECONDS);
+        options.setConnectionTimeout(timeout, TimeUnit.SECONDS);
+        options.setSocketTimeout(readTimeout, TimeUnit.SECONDS);
         options.setCallbackExecutor(getExecutorService());
         options.setIoThreadCount(ioThreadCount);
         return options;
@@ -1143,7 +1144,7 @@ public class JiraSite extends AbstractDescribableImpl<JiraSite> {
             return Optional.ofNullable(this.jiraSession.getIssue(id));
         });
 
-        if (issue == null || !issue.isPresent()) {
+        if (issue.isEmpty()) {
             return null;
         }
         return new JiraIssue(issue.get());
@@ -1337,6 +1338,7 @@ public class JiraSite extends AbstractDescribableImpl<JiraSite> {
     }
 
     @Extension
+    @Symbol("jiraSite")
     public static class DescriptorImpl extends Descriptor<JiraSite> {
         @Override
         public String getDisplayName() {
@@ -1568,7 +1570,7 @@ public class JiraSite extends AbstractDescribableImpl<JiraSite> {
     public static ItemGroup map(Item item) {
         ItemGroup parent = null;
         if (item != null) {
-            parent = item instanceof Folder ? (Folder) item : item.getParent();
+            parent = item instanceof Folder folder ? folder : item.getParent();
         }
         return parent;
     }
@@ -1581,7 +1583,7 @@ public class JiraSite extends AbstractDescribableImpl<JiraSite> {
         List<JiraSite> sites = (itemGroup instanceof Folder)
                 ? getSitesFromFolders(itemGroup)
                 : JiraGlobalConfiguration.get().getSites();
-        sites.stream().forEach(jiraSite -> jiraSite.getSession(item));
+        sites.forEach(jiraSite -> jiraSite.getSession(item));
         return sites;
     }
 
@@ -1590,8 +1592,7 @@ public class JiraSite extends AbstractDescribableImpl<JiraSite> {
      */
     public static List<JiraSite> getSitesFromFolders(ItemGroup itemGroup) {
         List<JiraSite> result = new ArrayList<>();
-        while (itemGroup instanceof AbstractFolder<?>) {
-            AbstractFolder<?> folder = (AbstractFolder<?>) itemGroup;
+        while (itemGroup instanceof AbstractFolder<?> folder) {
             JiraFolderProperty jiraFolderProperty = folder.getProperties().get(JiraFolderProperty.class);
             if (jiraFolderProperty != null && jiraFolderProperty.getSites().length != 0) {
                 List<JiraSite> sites = Arrays.asList(jiraFolderProperty.getSites());
@@ -1629,7 +1630,7 @@ public class JiraSite extends AbstractDescribableImpl<JiraSite> {
             // This only supports one site per folder
             List<JiraSite> sitesFromFolders = getSitesFromFolders(p.getParent());
             if (sitesFromFolders.size() > 0) {
-                found = sitesFromFolders.get(0);
+                found = sitesFromFolders.getFirst();
             }
         }
         if (found == null) {
@@ -1637,7 +1638,7 @@ public class JiraSite extends AbstractDescribableImpl<JiraSite> {
             // if only one is configured, that must be it.
             List<JiraSite> sites = JiraGlobalConfiguration.get().getSites();
             if (sites != null && sites.size() == 1) {
-                found = sites.get(0);
+                found = sites.getFirst();
             }
         }
         if (found != null) {
