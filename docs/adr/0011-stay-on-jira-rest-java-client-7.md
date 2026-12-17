@@ -9,6 +9,16 @@
 Java 21, where loading those classes fails with `UnsupportedClassVersionError`. Renovate proposed both in
 [#1211](https://github.com/jenkinsci/jira-plugin/pull/1211), which was planned for 4.0.
 
+The [Jenkins Java support policy](https://www.jenkins.io/doc/book/platform-information/support-policy-java/)
+says when that can change (as of December 2026):
+
+| Java | First LTS release | Planned end of support |
+|---|---|---|
+| 21 | 2.479.1 (October 2024) | September 2027 |
+| 25 | 2.541.1 (January 2026) | September 2029 |
+
+Our baseline, 2.555, supports both. So Java 25 is already a valid choice for users, but not yet a requirement.
+
 Should 4.0 still move to client 8? The full diagnosis is in
 [#1257](https://github.com/jenkinsci/jira-plugin/issues/1257).
 
@@ -23,7 +33,8 @@ Should 4.0 still move to client 8? The full diagnosis is in
 ## Considered Options
 
 1. **Stay on client 7 until the Jenkins baseline requires Java 25.**
-2. **Require Java 25 in 4.0.** Rejected: it excludes controllers that Jenkins itself still supports.
+2. **Require Java 25 in 4.0.** Rejected: it excludes controllers on Java 21, which Jenkins plans to support
+   until September 2027.
 3. **Replace the client with our own REST calls.** Rejected for now: a large rewrite with no user-visible
    benefit. It stays the fallback if client 7 needs a fix that never comes.
 
@@ -44,4 +55,7 @@ Chosen option: **1**, because it costs us nothing today and keeps 4.0 installabl
 * 7.0.2 is the latest 7.x release at the time of writing, so security fixes may only land in 8.x. If that
   happens first, revisit options 2 and 3.
 * `joda-time-api` stays a dependency, because client 7 uses it.
-* When the baseline requires Java 25: remove the pins, upgrade, drop Joda and supersede this record.
+* **Revisit in September 2027**, when Java 21 support is planned to end. The date alone is not enough: the
+  upgrade is safe once `jenkins.baseline` is a core release that no longer runs on Java 21. Then remove the
+  pins, upgrade, drop Joda and supersede this record.
+* The policy dates are plans and can move, so check the page again before acting on them.
