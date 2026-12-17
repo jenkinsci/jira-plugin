@@ -175,10 +175,27 @@ unclassified:
       - url: "https://jira.example.com/"
 ```
 
-Folder sites live on the folder, not under `unclassified`. To define them as code, either create the
-folder with Job DSL, whose generated syntax covers the **Associated Jira** property
-([#1225](https://github.com/jenkinsci/jira-plugin/issues/1225)), or run a Groovy init script from
-`$JENKINS_HOME/init.groovy.d/`:
+Folder sites live on the folder, not under `unclassified`. To define them as code, create the folder
+with [Job DSL](https://plugins.jenkins.io/job-dsl/), from a seed job or from the `jobs:` element of a
+JCasC document:
+
+```groovy
+folder('platform') {
+    properties {
+        jiraFolderProperty {
+            sites {
+                jiraSite {
+                    url('https://issues.example.org/')
+                    credentialsId('jira-credentials-id')
+                }
+            }
+        }
+    }
+}
+```
+
+Without Job DSL, run a Groovy init script from `$JENKINS_HOME/init.groovy.d/` against an existing
+folder:
 
 ```groovy
 import com.cloudbees.hudson.plugins.folder.Folder
@@ -198,8 +215,8 @@ folder.properties.replace(property)
 folder.save()
 ```
 
-`setSites` replaces any sites already on the property, so the script can run against a freshly
-created folder or an existing one.
+`setSites` replaces any sites already on the property, so running the script again
+does not add duplicates.
 
 ## System Properties
 
@@ -210,27 +227,3 @@ settings that aren't exposed in the UI.
 - `-Dhudson.plugins.jira.JiraMailAddressResolver.disabled=true`
 
   Disables resolving a user's email address from their Jira username.
-## Configuring Sites as Code
-
-The Jenkins Jira plugin supports configuring Jira instances both globally and at the folder level using Configuration as Code (JCasC) and Job DSL.
-
-### Global Configuration
-Global Jira sites can be defined under the global Jenkins configuration.
-
-### Folder-Level Configuration
-You can configure Jira sites specific to a folder and its child items. This is particularly useful in multi-tenant or multi-project setups where different folders require separate Jira connections or credentials.
-
-#### Example using Job DSL:
-```groovy
-folder('my-project-folder') {
-    properties {
-        jiraFolderProperty {
-            sites {
-                jiraSite {
-                    url('https://jira.example.com')
-                    credentialsId('jira-credentials-id')
-                }
-            }
-        }
-    }
-}
