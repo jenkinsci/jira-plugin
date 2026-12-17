@@ -55,11 +55,11 @@ public final class DefaultHttpClientFactory implements HttpClientFactory, Dispos
 
     @Override
     public void dispose(@NonNull final HttpClient httpClient) throws Exception {
-        if (httpClient instanceof ApacheAsyncHttpClient) {
+        if (httpClient instanceof ApacheAsyncHttpClient<?> client) {
             // Forget the client before destroying it, so a later create() builds a fresh one rather
             // than handing back an instance whose executor and connection manager are shut down.
-            this.httpClient.compareAndSet((ApacheAsyncHttpClient) httpClient, null);
-            ((ApacheAsyncHttpClient) httpClient).destroy();
+            this.httpClient.compareAndSet(client, null);
+            client.destroy();
         }
     }
 
