@@ -112,6 +112,23 @@ public class JiraFolderPropertyTest {
         assertEquals(second, sites[1]);
     }
 
+    @Test
+    void folderSitesCanBeAssembledFromCode(JenkinsRule r) throws Exception {
+        Folder folder = r.jenkins.createProject(Folder.class, "platform");
+
+        // The sequence documented under "Configuring sites as code" in docs/configuration.md.
+        JiraFolderProperty property = new JiraFolderProperty();
+        property.setSites(
+                List.of(new JiraSite("https://issues.example.org/"), new JiraSite("https://jira.example.com/")));
+        folder.getProperties().replace(property);
+
+        // What the jobs inside the folder actually resolve against.
+        List<JiraSite> sites = JiraSite.getSitesFromFolders(folder);
+        assertEquals(2, sites.size());
+        assertEquals("https://issues.example.org/", sites.get(0).getName());
+        assertEquals("https://jira.example.com/", sites.get(1).getName());
+    }
+
     public static CredentialsStore getFolderStore(Folder f) {
         return StreamSupport.stream(CredentialsProvider.lookupStores(f).spliterator(), false)
                 .filter(s -> s.getProvider() instanceof FolderCredentialsProvider && s.getContext() == f)

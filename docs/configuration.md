@@ -135,6 +135,89 @@ All sites currently share one HTTP client, built from the timeouts of the first 
 after Jenkins starts. Until [#1199](https://github.com/jenkinsci/jira-plugin/pull/1199) lands,
 restart Jenkins after changing either value, and keep the values the same on every site.
 
+## Folder-level Jira sites
+
+Jira sites are normally configured once globally, under **Manage Jenkins** -> **System** -> **Jira**.
+They can also be attached to a folder, so the jobs inside it talk to a different Jira instance
+without touching the global list. On the folder's **Configure** page, add the **Associated Jira**
+property and define its sites there.
+
+For a given job the plugin picks the site in this order:
+
+1. The site selected on the job itself (**Jira site** on the job's configuration page), which can be
+   a global site or one from the folder chain.
+2. The first site found walking up the folder chain, nearest folder first, so a site on a subfolder
+   wins over one on its parent.
+3. The single globally configured site, if there is exactly one.
+4. Otherwise none, and the build step logs that no Jira site is configured.
+
+A folder can hold more than one site, but **a job talks to exactly one of them**. Every step resolves
+its site through the order above and no step takes a site parameter, so a single pipeline cannot
+update issues on one instance and create a version on another. Which site a job gets is decided at
+configuration time: a job with no **Jira site** selected gets the first site on the nearest folder,
+while a selected site is used whether it comes from the folder or from the global list. Two jobs in
+the same folder can therefore target different instances, but one job cannot.
+
+The extra sites do widen what the forms offer: the **Jira site** dropdown on a job lists the global
+sites plus the folder's, and the **Issue Priority** and **Issue Type** dropdowns of the
+*Jira: Create issue* post-build action list entries from each site in scope, labelled by site name.
+
+### Configuring sites as code
+
+Global sites are configurable with
+[Configuration as Code](https://github.com/jenkinsci/configuration-as-code-plugin):
+
+```yaml
+unclassified:
+  jiraglobalconfiguration:
+    sites:
+      - url: "https://issues.example.org/"
+      - url: "https://jira.example.com/"
+```
+
+Folder sites live on the folder, not under `unclassified`. To define them as code, create the folder
+with [Job DSL](https://plugins.jenkins.io/job-dsl/), from a seed job or from the `jobs:` element of a
+JCasC document:
+
+```groovy
+folder('platform') {
+    properties {
+        jiraFolderProperty {
+            sites {
+                jiraSite {
+                    url('https://issues.example.org/')
+                    credentialsId('jira-credentials-id')
+                }
+            }
+        }
+    }
+}
+```
+
+Without Job DSL, run a Groovy init script from `$JENKINS_HOME/init.groovy.d/` against an existing
+folder:
+
+```groovy
+import com.cloudbees.hudson.plugins.folder.Folder
+import hudson.plugins.jira.JiraFolderProperty
+import hudson.plugins.jira.JiraSite
+import jenkins.model.Jenkins
+
+def folder = Jenkins.get().getItemByFullName('platform', Folder)
+
+def property = new JiraFolderProperty()
+property.setSites([
+    new JiraSite('https://issues.example.org/'),
+    new JiraSite('https://jira.example.com/'),
+])
+
+folder.properties.replace(property)
+folder.save()
+```
+
+`setSites` replaces any sites already on the property, so running the script again
+does not add duplicates.
+
 ## System Properties
 
 Some plugin behaviour is only changeable globally, by overriding
@@ -144,27 +227,3 @@ settings that aren't exposed in the UI.
 - `-Dhudson.plugins.jira.JiraMailAddressResolver.disabled=true`
 
   Disables resolving a user's email address from their Jira username.
-## Configuring Sites as Code
-
-The Jenkins Jira plugin supports configuring Jira instances both globally and at the folder level using Configuration as Code (JCasC) and Job DSL.
-
-### Global Configuration
-Global Jira sites can be defined under the global Jenkins configuration.
-
-### Folder-Level Configuration
-You can configure Jira sites specific to a folder and its child items. This is particularly useful in multi-tenant or multi-project setups where different folders require separate Jira connections or credentials.
-
-#### Example using Job DSL:
-```groovy
-folder('my-project-folder') {
-    properties {
-        jiraFolderProperty {
-            sites {
-                jiraSite {
-                    url('https://jira.example.com')
-                    credentialsId('jira-credentials-id')
-                }
-            }
-        }
-    }
-}
