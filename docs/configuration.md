@@ -131,9 +131,7 @@ Each Jira site has two timeouts under **Advanced**, both in seconds:
 - **Read timeout** (default `30`): how long to wait for data on an open connection. Raise it if slow
   JQL searches or large changelogs fail with `SocketTimeoutException`.
 
-All sites currently share one HTTP client, built from the timeouts of the first site that connects
-after Jenkins starts. Until [#1199](https://github.com/jenkinsci/jira-plugin/pull/1199) lands,
-restart Jenkins after changing either value, and keep the values the same on every site.
+Each site uses its own values, and a saved change applies without restarting Jenkins.
 
 ## System Properties
 
