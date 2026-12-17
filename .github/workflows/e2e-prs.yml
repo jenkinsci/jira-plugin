@@ -1,0 +1,64 @@
+# Runs the live Jira Cloud e2e suite on pull requests. See ADR 0009.
+#
+# WARNING: this executes fork code with a Jira token in scope. The only thing protecting the
+# token is a maintainer reading the WHOLE diff (pom.xml, .mvn/ and tests included) before
+# approving the run.
+#
+# - GitHub loads pull_request_target workflows from the default branch, so the copy
+#   on master serves every target branch, and a PR that changes this file does not test it.
+# - PRs from forks and from bots (Renovate) wait for the required reviewers of
+#   `jira-live-e2e-forks`, on every push.
+# - Do not make this a required check: PRs skipped by the path filter would stay pending.
+# - JIRA_LIVE_USER / JIRA_LIVE_TOKEN are environment secrets. Never add repository-level
+#   copies: GitHub auto-creates a missing environment without protection rules.
+# - The checkout is pinned to the head SHA of the event that was approved.
+# - No Maven cache: it would be shared with master, which cd.yaml releases from.
+name: Live Jira Cloud e2e (PRs)
+
+on:
+  pull_request_target:
+    branches: [master, 'wip/4.x']
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'src/main/java/**'
+      - 'src/test/java/hudson/plugins/jira/wiremock/**'
+      - 'pom.xml'
+      - '.mvn/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: jira-live-e2e-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: Live Jira Cloud e2e
+    if: github.repository == 'jenkinsci/jira-plugin' && github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.type == 'User' && 'jira-live-e2e' || 'jira-live-e2e-forks' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          # Required for fork PRs. Accepted because a maintainer approves the run, see above.
+          allow-unsafe-pr-checkout: true
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: corretto
+          java-version: '21'
+
+      - name: Run live Jira Cloud e2e suite
+        timeout-minutes: 15
+        env:
+          JIRA_LIVE_TEST: 'true'
+          JIRA_LIVE_CLEANUP: 'true'
+          JIRA_LIVE_URL: ${{ vars.JIRA_LIVE_URL }}
+          JIRA_LIVE_USER: ${{ secrets.JIRA_LIVE_USER }}
+          JIRA_LIVE_TOKEN: ${{ secrets.JIRA_LIVE_TOKEN }}
+          JIRA_LIVE_PROJECT_KEY: ${{ vars.JIRA_LIVE_PROJECT_KEY }}
+        run: mvn --batch-mode -ntp test -Dtest=LiveJiraCloudE2ETest
