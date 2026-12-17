@@ -16,14 +16,14 @@ import org.jvnet.hudson.test.junit.jupiter.WithJenkins;
 @WithJenkins
 public class JiraJobDslTest {
     @Test
-    public void testDescribableModelGuard() {
+     void testDescribableModelGuard() {
         org.jenkinsci.plugins.structs.describable.DescribableModel<JiraFolderProperty> model =
                 new org.jenkinsci.plugins.structs.describable.DescribableModel<>(JiraFolderProperty.class);
         org.junit.jupiter.api.Assertions.assertNotNull(model);
     }
 
     @Test
-    public void testFolderJiraSiteJobDsl(JenkinsRule j) throws Exception {
+     void testFolderJiraSiteJobDsl(JenkinsRule j) throws Exception {
         // Given: A seed script using Job DSL symbols for folder property and jira site
         String dslScript = "folder('my-jira-folder') {\n" + "    properties {\n"
                 + "        jiraFolderProperty {\n"
