@@ -22,6 +22,24 @@
       ]
     },
     {
+      "description": "8.x needs Java 25, see docs/adr/0011",
+      "matchManagers": ["maven"],
+      "matchPackageNames": ["com.atlassian.jira:*"],
+      "allowedVersions": "/^7\\./"
+    },
+    {
+      "description": "5.x needs Java 25, see docs/adr/0011",
+      "matchManagers": ["maven"],
+      "matchPackageNames": ["io.atlassian.util.concurrent:*"],
+      "allowedVersions": "/^4\\./"
+    },
+    {
+      "description": "Held together with the Jira client, see docs/adr/0011",
+      "matchManagers": ["maven"],
+      "matchPackageNames": ["com.atlassian.plugins:*"],
+      "allowedVersions": "/^9\\./"
+    },
+    {
       "matchManagers": ["maven"],
       "groupName": "jenkins",
       "matchPackageNames": [
