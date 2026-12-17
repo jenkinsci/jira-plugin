@@ -34,7 +34,6 @@ the `410` stops being visible.
 | Type | Title | Labels |
 |---|---|---|
 | Task | Record in the code why an HTTP client is built per request, so it stops being "fixed" and reverted | `internal` |
-| Bug | Every Jira site silently inherits the first configured site's connection settings — open PR [#1199](https://github.com/jenkinsci/jira-plugin/pull/1199) | `bug` |
 | Bug | The "Read timeout" setting has no effect, and connect timeout is never applied — open PR [#1200](https://github.com/jenkinsci/jira-plugin/pull/1200) | `bug` `configuration` |
 | Bug | A shared thread pool is sized from one site and can be shut down out from under the others (split out of [#1200](https://github.com/jenkinsci/jira-plugin/pull/1200); a per-site pool needs an owner that shuts it down, see [ADR 0006](adr/0006-http-client-lifecycle-and-jenkins-60536.md)) | `bug` |
 | Documentation | Document that trusting self-signed certificates also disables hostname verification | `documentation` `security` `[GFI]` |

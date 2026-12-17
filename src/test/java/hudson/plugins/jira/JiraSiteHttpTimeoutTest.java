@@ -3,6 +3,7 @@ package hudson.plugins.jira;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
 import static com.github.tomakehurst.wiremock.client.WireMock.okJson;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
+import static com.github.tomakehurst.wiremock.client.WireMock.urlPathMatching;
 import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -10,11 +11,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.atlassian.httpclient.apache.httpcomponents.ApacheAsyncHttpClient;
 import com.atlassian.httpclient.api.Response;
+import com.atlassian.jira.rest.client.auth.BasicHttpAuthenticationHandler;
 import com.atlassian.sal.api.executor.ThreadLocalContextManager;
 import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
+import hudson.plugins.jira.extension.ExtendedJiraRestClient;
 import java.net.SocketTimeoutException;
+import java.net.URI;
+import java.util.Set;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.jvnet.hudson.test.JenkinsRule;
@@ -50,6 +56,49 @@ class JiraSiteHttpTimeoutTest {
         JiraSite site = siteWithTimeouts(1, 10);
 
         assertEquals(200, request(site).getStatusCode());
+    }
+
+    @Test
+    void eachSiteUsesItsOwnReadTimeout(JenkinsRule r) {
+        wireMock.stubFor(get(urlPathMatching("/rest/api/.*/serverInfo"))
+                .willReturn(okJson("{}").withFixedDelay(5_000)));
+        createRestClient(siteWithTimeouts(30, 30));
+        ExtendedJiraRestClient secondSite = createRestClient(siteWithTimeouts(30, 1));
+
+        ExecutionException e = assertThrows(
+                ExecutionException.class,
+                () -> secondSite.getMetadataClient().getServerInfo().get(15, TimeUnit.SECONDS));
+
+        assertTrue(hasCause(e, SocketTimeoutException.class), () -> "expected a socket timeout, got " + e);
+    }
+
+    /** Nothing closes the client of a discarded session, so an idle one must not hold threads (JENKINS-50643). */
+    @Test
+    void idleSessionsHoldNoHttpThreads(JenkinsRule r) {
+        Set<Thread> before = httpThreads();
+
+        for (int i = 0; i < 10; i++) {
+            createRestClient(siteWithTimeouts(10, 30));
+        }
+
+        Set<Thread> started = httpThreads();
+        started.removeAll(before);
+        assertEquals(Set.of(), started);
+    }
+
+    private static ExtendedJiraRestClient createRestClient(JiraSite site) {
+        return new JiraSite.ExtendedAsynchronousJiraRestClientFactory()
+                .create(
+                        URI.create(wireMock.baseUrl()),
+                        new BasicHttpAuthenticationHandler("user", "token"),
+                        site.getHttpClientOptions());
+    }
+
+    private static Set<Thread> httpThreads() {
+        return Thread.getAllStackTraces().keySet().stream()
+                .filter(t ->
+                        t.getName().startsWith("httpclient-io") || t.getName().startsWith("I/O dispatcher"))
+                .collect(Collectors.toSet());
     }
 
     private static JiraSite siteWithTimeouts(int connectSeconds, int readSeconds) {

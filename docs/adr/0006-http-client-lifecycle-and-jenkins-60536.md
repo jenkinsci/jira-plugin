@@ -91,6 +91,10 @@ Implementation:
 * `DefaultHttpClientFactory`'s broken singleton — which pins every site to the *first* site's
   `HttpClientOptions` — is a **separate** bug and is *not* covered by this ADR. It must be fixed regardless,
   and fixing it does not require touching the per-request build.
+  Fixed in [#1199](https://github.com/jenkinsci/jira-plugin/pull/1199) by caching per factory. The
+  `static` field was also what stopped each session from leaking a started reactor (JENKINS-50643), so
+  the same change removes the unused instance client described above: an idle `ApacheAsyncHttpClient`
+  now holds no threads. `JiraSiteHttpTimeoutTest.idleSessionsHoldNoHttpThreads` guards this.
 * The related timeout defects are also independent and should be fixed now: `HttpClientOptions.requestTimeout`
   is set by `JiraSite` but never read by the client builder (so the UI "Read timeout" has no HTTP-layer
   effect — it only bounds `Future.get(...)`), connect timeout is never configured at all, and

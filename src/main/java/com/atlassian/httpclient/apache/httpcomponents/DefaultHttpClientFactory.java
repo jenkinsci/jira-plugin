@@ -23,10 +23,14 @@ public final class DefaultHttpClientFactory implements HttpClientFactory, Dispos
      * The client this factory has built, if any.
      *
      * <p>This is deliberately an <em>instance</em> field. It used to be {@code static}, which meant the
-     * first Jira site to build a client pinned its {@link HttpClientOptions} — socket timeout, io thread
-     * count, callback executor — and its application properties onto every other site in the JVM, until
+     * first Jira site to build a client pinned its {@link HttpClientOptions} — timeouts, io thread
+     * count — and its application properties onto every other site in the JVM, until
      * Jenkins restarted. {@code JiraSite} builds one factory per client, so caching per instance keeps
      * the original "one client per site" intent without leaking one site's configuration into another.
+     *
+     * <p>It became {@code static} to stop every session from leaking a running reactor (JENKINS-50643).
+     * That stays fixed only while {@link ApacheAsyncHttpClient} starts no threads until it sends a
+     * request, because nothing closes the client of a discarded session.
      */
     private final AtomicReference<ApacheAsyncHttpClient> httpClient = new AtomicReference<>();
 

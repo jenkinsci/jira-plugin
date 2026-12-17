@@ -105,8 +105,6 @@ public final class ApacheAsyncHttpClient<C> implements HttpClient, DisposableBea
     private final ExecutorService callbackExecutor;
     private final HttpClientOptions httpClientOptions;
 
-    private final CloseableHttpAsyncClient nonCachingHttpClient;
-
     public ApacheAsyncHttpClient(
             EventPublisher eventConsumer,
             ApplicationProperties applicationProperties,
@@ -135,16 +133,7 @@ public final class ApacheAsyncHttpClient<C> implements HttpClient, DisposableBea
         this.applicationName = Objects.requireNonNull(applicationName);
         this.threadLocalContextManager = Objects.requireNonNull(threadLocalContextManager);
         this.httpClientOptions = Objects.requireNonNull(options);
-
-        try {
-            final HttpAsyncClientBuilder clientBuilder = createClientBuilder();
-
-            this.nonCachingHttpClient = clientBuilder.build();
-            this.callbackExecutor = options.getCallbackExecutor();
-            nonCachingHttpClient.start();
-        } catch (IOReactorException e) {
-            throw new RuntimeException("Reactor " + options.getThreadPrefix() + "not set up correctly", e);
-        }
+        this.callbackExecutor = options.getCallbackExecutor();
     }
 
     private HttpAsyncClientBuilder createClientBuilder() throws IOReactorException {
@@ -467,11 +456,6 @@ public final class ApacheAsyncHttpClient<C> implements HttpClient, DisposableBea
             callbackExecutor.shutdown();
         } catch (Exception e) {
             log.warn("skip fail to shutdown callbackExecutor:" + e.getMessage(), e);
-        }
-        try {
-            nonCachingHttpClient.close();
-        } catch (Exception e) {
-            log.warn("skip fail to shutdown nonCachingHttpClient:" + e.getMessage(), e);
         }
     }
 
