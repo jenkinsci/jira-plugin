@@ -1,4 +1,4 @@
-# Runs the live Jira Cloud e2e suite on pull requests. See ADR 0010.
+# Runs the live Jira Cloud e2e suite on pull requests. See ADR 0009.
 #
 # WARNING: this executes fork code with a Jira token in scope. The only thing protecting the
 # token is a maintainer reading the WHOLE diff (pom.xml, .mvn/ and tests included) before

@@ -33,8 +33,7 @@ and follow the shape of the existing records here:
 | [0006](adr/0006-http-client-lifecycle-and-jenkins-60536.md) | HTTP client lifecycle — why a client is built per request, and the conditions under which that may change | accepted |
 | [0007](adr/0007-permission-gates-on-descriptor-web-methods.md) | Permission gates and POST on descriptor web methods, one shared `Item.CONFIGURE`/`Jenkins.ADMINISTER` gate, returning an empty answer rather than throwing | accepted |
 | [0008](adr/0008-requiring-a-changelog-label-on-pull-requests.md) | Requiring a changelog label on pull requests, as jenkinsci core does, rather than validating Conventional Commit titles | accepted |
-| [0009](adr/0009-live-jira-cloud-e2e-as-release-gate.md) | Live Jira Cloud e2e suite as a release gate - a blocking step in the on-demand `cd.yaml` workflow, not on PRs (no secrets for forks) or on a schedule (litters the sandbox, nobody watching) | accepted |
-| [0010](adr/0010-live-jira-cloud-e2e-on-pull-requests.md) | Live Jira Cloud e2e suite on pull requests to `master` and `wip/4.x` that change code - `pull_request_target`, head SHA pinned, no cache, fork and bot runs gated by a maintainer-approved environment, not a required check; replaces the "not on PRs" part of 0009 | proposed |
+| [0009](adr/0009-live-jira-cloud-e2e-suite.md) | Live Jira Cloud e2e suite - a blocking release gate in `cd.yaml`, plus an optional check on pull requests that change code, where fork and bot runs wait for a maintainer-approved environment | accepted |
 | [0011](adr/0011-stay-on-jira-rest-java-client-7.md) | Stay on `jira-rest-java-client` 7 until the Jenkins baseline requires Java 25 - client 8 is compiled for Java 25, so Renovate is pinned to the current majors | accepted |
 
 ## When to write one
