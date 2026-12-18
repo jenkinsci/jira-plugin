@@ -2,8 +2,11 @@ package hudson.plugins.jira.model;
 
 import com.atlassian.jira.rest.client.api.domain.Version;
 import hudson.plugins.jira.extension.ExtendedVersion;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Calendar;
 import java.util.Comparator;
+import java.util.GregorianCalendar;
 import java.util.Objects;
 
 public class JiraVersion implements Comparable<JiraVersion> {
@@ -63,12 +66,18 @@ public class JiraVersion implements Comparable<JiraVersion> {
         this(
                 version.getName(),
                 version.getDescription(),
-                version.getStartDate() == null ? null : version.getStartDate().toGregorianCalendar(),
-                version.getReleaseDate() == null
-                        ? null
-                        : version.getReleaseDate().toGregorianCalendar(),
+                toCalendar(version.getStartDate()),
+                toCalendar(version.getReleaseDate()),
                 version.isReleased(),
                 version.isArchived());
+    }
+
+    /**
+     * Jira only carries a date, so the Calendar is the start of that day in the default time zone -
+     * the same instant the old Joda conversion produced.
+     */
+    private static Calendar toCalendar(LocalDate date) {
+        return date == null ? null : GregorianCalendar.from(date.atStartOfDay(ZoneId.systemDefault()));
     }
 
     /**
