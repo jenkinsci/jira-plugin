@@ -3,7 +3,7 @@ package hudson.plugins.jira.versionparameter;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.atlassian.jira.rest.client.api.domain.Version;
+import hudson.plugins.jira.extension.ExtendedVersion;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -49,9 +49,9 @@ class VersionComparatorTest {
         };
 
         List<String> result = Arrays.asList(input).stream()
-                .map(s -> new Version(null, null, s, null, false, false, null))
+                .map(s -> new ExtendedVersion(null, null, s, null, false, false, null, null))
                 .sorted(VersionComparator.INSTANCE)
-                .map(Version::getName)
+                .map(ExtendedVersion::getName)
                 .collect(Collectors.toList());
         assertThat(expected, ArrayMatching.arrayContaining(result.toArray(new String[result.size()])));
     }
@@ -83,7 +83,7 @@ class VersionComparatorTest {
 
     private int compare(String v1, String v2) {
         return VersionComparator.INSTANCE.compare(
-                new Version(null, null, v1, null, false, false, null),
-                new Version(null, null, v2, null, false, false, null));
+                new ExtendedVersion(null, null, v1, null, false, false, null, null),
+                new ExtendedVersion(null, null, v2, null, false, false, null, null));
     }
 }

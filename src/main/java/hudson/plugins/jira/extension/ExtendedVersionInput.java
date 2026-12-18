@@ -1,48 +1,106 @@
 package hudson.plugins.jira.extension;
 
-import com.atlassian.jira.rest.client.api.domain.input.VersionInput;
 import edu.umd.cs.findbugs.annotations.Nullable;
+import java.time.LocalDate;
 import java.util.Objects;
 import org.apache.commons.lang3.builder.ToStringBuilder;
-import org.joda.time.DateTime;
 
-public class ExtendedVersionInput extends VersionInput {
-    private final DateTime startDate;
+public class ExtendedVersionInput {
+    private final String projectKey;
+    private final String name;
+
+    @Nullable
+    private final String description;
+
+    @Nullable
+    private final LocalDate startDate;
+
+    @Nullable
+    private final LocalDate releaseDate;
+
+    private final boolean archived;
+    private final boolean released;
 
     public ExtendedVersionInput(
             String projectKey,
             String name,
             @Nullable String description,
-            @Nullable DateTime startDate,
-            @Nullable DateTime releaseDate,
+            @Nullable LocalDate startDate,
+            @Nullable LocalDate releaseDate,
             boolean isArchived,
             boolean isReleased) {
-        super(projectKey, name, description, releaseDate, isArchived, isReleased);
+        this.projectKey = projectKey;
+        this.name = name;
+        this.description = description;
         this.startDate = startDate;
+        this.releaseDate = releaseDate;
+        this.archived = isArchived;
+        this.released = isReleased;
+    }
+
+    public String getProjectKey() {
+        return projectKey;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    @Nullable
+    public String getDescription() {
+        return description;
+    }
+
+    @Nullable
+    public LocalDate getStartDate() {
+        return startDate;
+    }
+
+    @Nullable
+    public LocalDate getReleaseDate() {
+        return releaseDate;
+    }
+
+    public boolean isArchived() {
+        return archived;
+    }
+
+    public boolean isReleased() {
+        return released;
     }
 
     @Override
     public String toString() {
         return new ToStringBuilder(this)
-                .append("parent", super.toString())
+                .append("projectKey", projectKey)
+                .append("name", name)
+                .append("description", description)
                 .append("startDate", startDate)
+                .append("releaseDate", releaseDate)
+                .append("archived", archived)
+                .append("released", released)
                 .toString();
     }
 
     @Override
     public boolean equals(Object obj) {
-        if (obj instanceof ExtendedVersionInput that) {
-            return Objects.equals(this.startDate, that.startDate);
+        if (this == obj) {
+            return true;
         }
-        return super.equals(obj);
+        if (!(obj instanceof ExtendedVersionInput that)) {
+            return false;
+        }
+        return archived == that.archived
+                && released == that.released
+                && Objects.equals(projectKey, that.projectKey)
+                && Objects.equals(name, that.name)
+                && Objects.equals(description, that.description)
+                && Objects.equals(startDate, that.startDate)
+                && Objects.equals(releaseDate, that.releaseDate);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(startDate, super.hashCode());
-    }
-
-    DateTime getStartDate() {
-        return startDate;
+        return Objects.hash(projectKey, name, description, startDate, releaseDate, archived, released);
     }
 }

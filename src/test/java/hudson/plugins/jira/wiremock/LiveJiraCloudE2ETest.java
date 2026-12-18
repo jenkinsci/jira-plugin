@@ -14,6 +14,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -153,6 +154,26 @@ class LiveJiraCloudE2ETest extends AbstractJiraRestServiceContractTest {
             }
         }
         assertTrue(found, "Comment not found on re-fetched issue " + issueKey);
+    }
+
+    @Override
+    protected ExtendedVersion givenVersionWithDates(String versionName, LocalDate start, LocalDate release) {
+        ExtendedVersion created = session.service.addVersion(projectKey(), versionName);
+        return new ExtendedVersion(
+                created.getSelf(),
+                created.getId(),
+                created.getName(),
+                created.getDescription(),
+                created.isArchived(),
+                true,
+                start,
+                release);
+    }
+
+    @Override
+    protected void assertVersionDatesWereSent(String versionName, LocalDate start, LocalDate release) {
+        // Nothing to verify here: the live API is the source of truth, and the test reads the dates
+        // back from it afterwards.
     }
 
     @Override

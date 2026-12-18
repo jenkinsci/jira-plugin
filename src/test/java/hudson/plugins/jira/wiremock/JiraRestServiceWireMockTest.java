@@ -20,6 +20,8 @@ import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
 import com.github.tomakehurst.wiremock.stubbing.Scenario;
 import hudson.plugins.jira.JiraSite;
 import hudson.plugins.jira.extension.ExtendedVersion;
+import java.net.URI;
+import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -239,6 +241,75 @@ class JiraRestServiceWireMockTest extends AbstractJiraRestServiceContractTest {
         // can't tell a real release request apart from one that forgot to set released=true.
         wireMock.verify(putRequestedFor(urlPathEqualTo("/rest/api/2/version/" + version.getId()))
                 .withRequestBody(matchingJsonPath("$.released", equalTo("true"))));
+    }
+
+    @Override
+    protected ExtendedVersion givenVersionWithDates(String versionName, LocalDate start, LocalDate release)
+            throws Exception {
+        // Derived from: POST /rest/api/3/version response example, plus the two date fields.
+        String createdVersionJson = """
+                {
+                  "self": "https://your-domain.atlassian.net/rest/api/2/version/10001",
+                  "id": "10001",
+                  "name": "%s",
+                  "archived": false,
+                  "released": false,
+                  "startDate": "%s",
+                  "releaseDate": "%s"
+                }
+                """.formatted(versionName, start, release);
+        OpenApiSpecConformance.assertConformsToSpec(
+                "/rest/api/3/version", Request.Method.POST, 201, createdVersionJson);
+        wireMock.stubFor(post(urlPathEqualTo("/rest/api/latest/version"))
+                .willReturn(aResponse()
+                        .withStatus(201)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody(createdVersionJson)));
+
+        // GET /rest/api/3/project/{projectIdOrKey}/versions: what the test reads back afterwards.
+        String versionsListJson = "[" + createdVersionJson + "]";
+        OpenApiSpecConformance.assertConformsToSpec(
+                "/rest/api/3/project/{projectIdOrKey}/versions", Request.Method.GET, 200, versionsListJson);
+        wireMock.stubFor(
+                get(urlPathEqualTo("/rest/api/2/project/TEST/versions")).willReturn(okJson(versionsListJson)));
+
+        String releasedVersionJson = """
+                {
+                  "self": "https://your-domain.atlassian.net/rest/api/2/version/10001",
+                  "id": "10001",
+                  "name": "%s",
+                  "archived": false,
+                  "released": true,
+                  "startDate": "%s",
+                  "releaseDate": "%s"
+                }
+                """.formatted(versionName, start, release);
+        OpenApiSpecConformance.assertConformsToSpec(
+                "/rest/api/3/version/{id}", Request.Method.PUT, 200, releasedVersionJson);
+        wireMock.stubFor(put(urlPathEqualTo("/rest/api/2/version/10001"))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody(releasedVersionJson)));
+
+        return new ExtendedVersion(
+                URI.create("https://your-domain.atlassian.net/rest/api/2/version/10001"),
+                10001L,
+                versionName,
+                null,
+                false,
+                true,
+                start,
+                release);
+    }
+
+    @Override
+    protected void assertVersionDatesWereSent(String versionName, LocalDate start, LocalDate release) {
+        // Assert the dates on the wire: a day that slips in a Calendar or DateTime conversion only
+        // shows up in the request body, not in the canned response WireMock sends back.
+        wireMock.verify(putRequestedFor(urlPathEqualTo("/rest/api/2/version/10001"))
+                .withRequestBody(matchingJsonPath("$.startDate", equalTo(start.toString())))
+                .withRequestBody(matchingJsonPath("$.releaseDate", equalTo(release.toString()))));
     }
 
     @Test

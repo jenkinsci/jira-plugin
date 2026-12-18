@@ -16,10 +16,10 @@ import hudson.model.BuildListener;
 import hudson.model.Result;
 import hudson.plugins.jira.extension.ExtendedVersion;
 import java.io.PrintStream;
+import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
-import org.joda.time.DateTime;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -39,7 +39,7 @@ class VersionReleaserTest {
     private static final String JIRA_PRJ_PARAM = "${JIRA_PRJ}";
     private static final String JIRA_DES_PARAM = "${JIRA_DES}";
     private static final Long ANY_ID = System.currentTimeMillis();
-    private static final DateTime ANY_DATE = new DateTime();
+    private static final LocalDate ANY_DATE = LocalDate.now();
 
     @Mock
     AbstractBuild build;
