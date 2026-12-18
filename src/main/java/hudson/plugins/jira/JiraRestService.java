@@ -54,6 +54,7 @@ import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -76,9 +77,6 @@ import org.apache.http.HttpHost;
 import org.apache.http.client.fluent.Content;
 import org.apache.http.client.fluent.Request;
 import org.apache.http.client.utils.URIBuilder;
-import org.joda.time.DateTime;
-import org.joda.time.format.DateTimeFormat;
-import org.joda.time.format.DateTimeFormatter;
 
 public class JiraRestService {
 
@@ -87,7 +85,8 @@ public class JiraRestService {
     private static final String PROCESS_WORKFLOW_ACTION_ERROR =
             "Jira REST client process workflow action error. cause: ";
 
-    public static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormat.forPattern("yyyy-MM-dd");
+    public static final java.time.format.DateTimeFormatter DATE_TIME_FORMATTER =
+            java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
     /**
      * Base URI path for a REST API call. It must be relative to site's base
@@ -332,11 +331,11 @@ public class JiraRestService {
 
         return decoded.stream()
                 .map(decodedVersion -> {
-                    final DateTime startDate = decodedVersion.containsKey("startDate")
-                            ? DATE_TIME_FORMATTER.parseDateTime((String) decodedVersion.get("startDate"))
+                    final LocalDate startDate = decodedVersion.containsKey("startDate")
+                            ? LocalDate.parse((String) decodedVersion.get("startDate"), DATE_TIME_FORMATTER)
                             : null;
-                    final DateTime releaseDate = decodedVersion.containsKey("releaseDate")
-                            ? DATE_TIME_FORMATTER.parseDateTime((String) decodedVersion.get("releaseDate"))
+                    final LocalDate releaseDate = decodedVersion.containsKey("releaseDate")
+                            ? LocalDate.parse((String) decodedVersion.get("releaseDate"), DATE_TIME_FORMATTER)
                             : null;
                     return new ExtendedVersion(
                             URI.create((String) decodedVersion.get("self")),
@@ -351,9 +350,9 @@ public class JiraRestService {
                 .collect(Collectors.toList());
     }
 
-    public Version addVersion(String projectKey, String versionName) {
+    public ExtendedVersion addVersion(String projectKey, String versionName) {
         final ExtendedVersionInput versionInput =
-                new ExtendedVersionInput(projectKey, versionName, null, DateTime.now(), null, false, false);
+                new ExtendedVersionInput(projectKey, versionName, null, LocalDate.now(), null, false, false);
         try {
             return jiraRestClient
                     .getExtendedVersionRestClient()
