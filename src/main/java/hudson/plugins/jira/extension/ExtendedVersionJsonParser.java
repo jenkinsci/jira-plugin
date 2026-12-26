@@ -3,9 +3,10 @@ package hudson.plugins.jira.extension;
 import com.atlassian.jira.rest.client.internal.json.JsonObjectParser;
 import com.atlassian.jira.rest.client.internal.json.JsonParseUtil;
 import java.net.URI;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
-import org.joda.time.DateTime;
 
 public class ExtendedVersionJsonParser implements JsonObjectParser<ExtendedVersion> {
     @Override
@@ -18,18 +19,18 @@ public class ExtendedVersionJsonParser implements JsonObjectParser<ExtendedVersi
         final boolean isReleased = json.getBoolean("released");
         final String startDateStr = JsonParseUtil.getOptionalString(json, "startDate");
         final String releaseDateStr = JsonParseUtil.getOptionalString(json, "releaseDate");
-        final DateTime startDate = parseDate(startDateStr);
-        final DateTime releaseDate = parseDate(releaseDateStr);
+        final LocalDate startDate = parseDate(startDateStr);
+        final LocalDate releaseDate = parseDate(releaseDateStr);
         return new ExtendedVersion(self, id, name, description, isArchived, isReleased, startDate, releaseDate);
     }
 
-    private DateTime parseDate(String dateStr) {
-        if (dateStr != null) {
-            return dateStr.length() > "YYYY-MM-RR".length()
-                    ? JsonParseUtil.parseDateTime(dateStr)
-                    : JsonParseUtil.parseDate(dateStr);
-        } else {
+    private LocalDate parseDate(String dateStr) {
+        if (dateStr == null) {
             return null;
         }
+        // Jira sends either a plain date or a date-time; only the date is meaningful here
+        return LocalDate.parse(
+                dateStr.length() > "YYYY-MM-RR".length() ? dateStr.substring(0, "YYYY-MM-RR".length()) : dateStr,
+                DateTimeFormatter.ISO_LOCAL_DATE);
     }
 }

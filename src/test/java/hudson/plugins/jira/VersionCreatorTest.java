@@ -19,8 +19,8 @@ import hudson.model.Result;
 import hudson.plugins.jira.extension.ExtendedVersion;
 import java.io.IOException;
 import java.io.PrintStream;
+import java.time.LocalDate;
 import java.util.Arrays;
-import org.joda.time.DateTime;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -38,7 +38,7 @@ class VersionCreatorTest {
     private static final String JIRA_VER_PARAM = "${JIRA_VER}";
     private static final String JIRA_PRJ_PARAM = "${JIRA_PRJ}";
     private static final Long ANY_ID = System.currentTimeMillis();
-    private static final DateTime ANY_DATE = new DateTime();
+    private static final LocalDate ANY_DATE = LocalDate.now();
 
     @Mock
     AbstractBuild build;

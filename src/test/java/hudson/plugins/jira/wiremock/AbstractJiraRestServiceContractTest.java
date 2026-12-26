@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import com.atlassian.jira.rest.client.api.domain.Issue;
-import com.atlassian.jira.rest.client.api.domain.Version;
 import com.cloudbees.plugins.credentials.CredentialsScope;
 import com.cloudbees.plugins.credentials.SystemCredentialsProvider;
 import com.cloudbees.plugins.credentials.impl.UsernamePasswordCredentialsImpl;
@@ -14,7 +13,9 @@ import hudson.plugins.jira.JiraRestService;
 import hudson.plugins.jira.JiraSession;
 import hudson.plugins.jira.JiraSite;
 import hudson.plugins.jira.extension.ExtendedVersion;
+import java.time.LocalDate;
 import java.util.List;
+import java.util.TimeZone;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.jvnet.hudson.test.JenkinsRule;
@@ -68,6 +69,14 @@ abstract class AbstractJiraRestServiceContractTest {
 
     /** Verifies the version released by {@link #releaseVersionMarksVersionReleased()} is now released. */
     protected abstract void assertVersionReleased(ExtendedVersion version) throws Exception;
+
+    /** Creates a version in the backend and returns it carrying the given start and release dates. */
+    protected abstract ExtendedVersion givenVersionWithDates(String versionName, LocalDate start, LocalDate release)
+            throws Exception;
+
+    /** Verifies the dates sent by {@link #versionDatesDoNotShiftInANonUtcTimeZone()} reached the backend. */
+    protected abstract void assertVersionDatesWereSent(String versionName, LocalDate start, LocalDate release)
+            throws Exception;
 
     /** Name for data a test creates, unique per run. */
     protected String uniqueName(String prefix) {
@@ -146,7 +155,7 @@ abstract class AbstractJiraRestServiceContractTest {
         String versionName = uniqueName("contract-addversion");
         prepareAddVersion(versionName);
 
-        Version created = session.service.addVersion(projectKey(), versionName);
+        ExtendedVersion created = session.service.addVersion(projectKey(), versionName);
 
         assertEquals(versionName, created.getName());
         assertFalse(created.isReleased());
@@ -179,5 +188,34 @@ abstract class AbstractJiraRestServiceContractTest {
         session.service.releaseVersion(projectKey(), toRelease);
 
         assertVersionReleased(toRelease);
+    }
+
+    /**
+     * Jira stores a date, not an instant: the start and release dates we send must be the dates we
+     * meant whatever the JVM default time zone is, and they must come back unchanged. A LocalDate
+     * pushed through a Calendar or a DateTime at midnight is exactly where a day can slip.
+     */
+    @Test
+    void versionDatesDoNotShiftInANonUtcTimeZone() throws Exception {
+        TimeZone original = TimeZone.getDefault();
+        TimeZone.setDefault(TimeZone.getTimeZone("Pacific/Kiritimati"));
+        try {
+            String versionName = uniqueName("contract-version-dates");
+            LocalDate start = LocalDate.of(2024, 3, 1);
+            LocalDate release = LocalDate.of(2024, 3, 15);
+
+            ExtendedVersion version = givenVersionWithDates(versionName, start, release);
+            session.service.releaseVersion(projectKey(), version);
+            assertVersionDatesWereSent(versionName, start, release);
+
+            ExtendedVersion readBack = session.service.getVersions(projectKey()).stream()
+                    .filter(candidate -> versionName.equals(candidate.getName()))
+                    .findFirst()
+                    .orElseThrow(() -> new AssertionError("Version not found after release: " + versionName));
+            assertEquals(start, readBack.getStartDate());
+            assertEquals(release, readBack.getReleaseDate());
+        } finally {
+            TimeZone.setDefault(original);
+        }
     }
 }
