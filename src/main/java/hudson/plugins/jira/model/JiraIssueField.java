@@ -1,6 +1,6 @@
 package hudson.plugins.jira.model;
 
-public class JiraIssueField implements Comparable<JiraIssueField> {
+public class JiraIssueField {
 
     private final String fieldId;
     private final Object fieldValue;
@@ -8,11 +8,6 @@ public class JiraIssueField implements Comparable<JiraIssueField> {
     public JiraIssueField(String fieldId, Object fieldValue) {
         this.fieldId = fieldId;
         this.fieldValue = fieldValue;
-    }
-
-    @Override
-    public int compareTo(JiraIssueField that) {
-        return this.compareTo(that);
     }
 
     @Override
