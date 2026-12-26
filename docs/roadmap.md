@@ -68,7 +68,6 @@ rationale, and add a SpotBugs suppression pointing at
 | Bug | `jiraIssueSelector` throws when no selector is configured | `bug` `pipeline` `[GFI]` |
 | Bug | `jiraSearch` fails unhelpfully when no Jira site is configured | `bug` `pipeline` `[GFI]` |
 | Bug | Equal version objects can produce different hash codes — open PR [#1201](https://github.com/jenkinsci/jira-plugin/pull/1201) | `bug` `[GFI]` |
-| Bug | `JiraIssueField.compareTo` recurses into itself and throws `StackOverflowError` — open PR [#1208](https://github.com/jenkinsci/jira-plugin/pull/1208) | `bug` |
 | Bug | A redundant duplicate Jira call on every workflow transition — open PR [#1200](https://github.com/jenkinsci/jira-plugin/pull/1200) | `bug` `[GFI]` |
 | Bug | Credential migration reports success even when saving failed — open PR [#1200](https://github.com/jenkinsci/jira-plugin/pull/1200) | `bug` `[GFI]` |
 | Bug | The explicit issue selector stores its keys twice and they can disagree — open PR [#1205](https://github.com/jenkinsci/jira-plugin/pull/1205) | `bug` |
@@ -143,6 +142,7 @@ the endpoint it needs sits on the code path that change deletes.
 | Task | Hide the non-functional HTTP authentication option and mark it for removal | `3.x` |
 | Task | **#541** — Remove the non-functional HTTP authentication option | `4.0` |
 | Task | Remove the deprecated `JiraSite` constructors and accessors | `4.0` |
+| Bug | **#1255** — Remove `Comparable` from `JiraIssueField`: `compareTo` recursed into itself and threw `StackOverflowError` (supersedes [#1208](https://github.com/jenkinsci/jira-plugin/pull/1208)) | `4.0` |
 | Task | Remove the superseded version notifiers, migrating existing job configuration | `4.0` |
 | Task | Remove the ungated legacy per-project configuration migration | `4.0` |
 | Task | Modernise the descriptor registration pattern | `4.0` |
@@ -189,12 +189,12 @@ Once these land, epic 6 gains a follow-up row to retire the superseded `JiraCrea
 |---|---|---|---|
 | 1 · Jira Cloud correctness | 7 | 3.x | #747, #1178 |
 | 2 · HTTP stack correctness | 8 | 3.x | — |
-| 3 · Java 21 and code health | 20 | 3.x | #1175, #731 |
+| 3 · Java 21 and code health | 19 | 3.x | #1175, #731 |
 | 4 · CI/CD, release automation and housekeeping | 13 | 3.x | #468, #1179, #714 |
 | 5 · Extend step and parameter functionality | 7 | 3.x | #677, #691, #694, #453 |
-| 6 · 4.0 breaking changes | 9 | 4.0 (2 rows in 3.x) | #541 |
+| 6 · 4.0 breaking changes | 10 | 4.0 (2 rows in 3.x) | #541 |
 | 7 · Pipeline step parity | 4 | 4.0 | — |
-| **Total** | **68 issues + 7 epics** | 57 in `3.x`, 11 in `4.0` | 12 already open |
+| **Total** | **68 issues + 7 epics** | 56 in `3.x`, 12 in `4.0` | 12 already open |
 
 **16 carry `good first issue`** — 10 in epic 3, 5 in epic 4, 1 in epic 2. Those are the epics where a
 drive-by contributor can be useful without needing a real Jira instance.
