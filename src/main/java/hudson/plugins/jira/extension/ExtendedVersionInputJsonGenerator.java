@@ -1,7 +1,7 @@
 package hudson.plugins.jira.extension;
 
-import com.atlassian.jira.rest.client.internal.json.JsonParseUtil;
 import com.atlassian.jira.rest.client.internal.json.gen.JsonGenerator;
+import java.time.format.DateTimeFormatter;
 import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
 
@@ -17,11 +17,11 @@ public class ExtendedVersionInputJsonGenerator implements JsonGenerator<Extended
         }
 
         if (version.getStartDate() != null) {
-            jsonObject.put("startDate", JsonParseUtil.formatDate(version.getStartDate()));
+            jsonObject.put("startDate", DateTimeFormatter.ISO_LOCAL_DATE.format(version.getStartDate()));
         }
 
         if (version.getReleaseDate() != null) {
-            jsonObject.put("releaseDate", JsonParseUtil.formatDate(version.getReleaseDate()));
+            jsonObject.put("releaseDate", DateTimeFormatter.ISO_LOCAL_DATE.format(version.getReleaseDate()));
         }
 
         jsonObject.put("released", version.isReleased());

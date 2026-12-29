@@ -222,7 +222,7 @@ public class JiraSession {
      */
     public void migrateIssuesToFixVersion(String projectKey, String version, String query) throws TimeoutException {
 
-        Version newVersion = getVersionByName(projectKey, version);
+        ExtendedVersion newVersion = getVersionByName(projectKey, version);
         if (newVersion == null) {
             LOGGER.warning("Version " + version + " was not found");
             return;
@@ -237,7 +237,7 @@ public class JiraSession {
 
         issues.stream().forEach(issue -> {
             LOGGER.fine("Migrating issue: " + issue.getKey());
-            service.updateIssue(issue.getKey(), Collections.singletonList(newVersion));
+            service.updateIssue(issue.getKey(), Collections.singletonList(toClientVersion(newVersion)));
         });
     }
 
@@ -252,7 +252,7 @@ public class JiraSession {
     public void replaceFixVersion(String projectKey, String fromVersion, String toVersion, String query)
             throws TimeoutException, RestClientException {
 
-        Version newVersion = getVersionByName(projectKey, toVersion);
+        ExtendedVersion newVersion = getVersionByName(projectKey, toVersion);
         if (newVersion == null) {
             LOGGER.warning("Version " + toVersion + " was not found");
             return;
@@ -267,7 +267,7 @@ public class JiraSession {
 
         for (Issue issue : issues) {
             Set<Version> newVersions = new HashSet<>();
-            newVersions.add(newVersion);
+            newVersions.add(toClientVersion(newVersion));
 
             Iterable<Version> issueVersions =
                     Optional.ofNullable(issue.getFixVersions()).orElse(Collections.emptyList());
@@ -309,7 +309,7 @@ public class JiraSession {
     public void addFixVersion(String projectKey, String version, String query)
             throws TimeoutException, RestClientException {
 
-        Version newVersion = getVersionByName(projectKey, version);
+        ExtendedVersion newVersion = getVersionByName(projectKey, version);
         if (newVersion == null) {
             LOGGER.warning("Version " + version + " was not found");
             return;
@@ -330,7 +330,7 @@ public class JiraSession {
                     .orElse(Collections.emptyList())
                     .forEach(fixVersions::add);
 
-            fixVersions.add(newVersion);
+            fixVersions.add(toClientVersion(newVersion));
             service.updateIssue(issue.getKey(), fixVersions);
         }
     }
@@ -457,7 +457,20 @@ public class JiraSession {
      * @return created Version instance
      *
      */
-    public Version addVersion(String version, String projectKey) {
+    private static Version toClientVersion(ExtendedVersion v) {
+        org.joda.time.DateTime releaseDate = v.getReleaseDate() == null
+                ? null
+                : new org.joda.time.DateTime(
+                        v.getReleaseDate().getYear(),
+                        v.getReleaseDate().getMonthValue(),
+                        v.getReleaseDate().getDayOfMonth(),
+                        0,
+                        0);
+        return new Version(
+                v.getSelf(), v.getId(), v.getName(), v.getDescription(), v.isArchived(), v.isReleased(), releaseDate);
+    }
+
+    public ExtendedVersion addVersion(String version, String projectKey) {
         return service.addVersion(projectKey, version);
     }
 

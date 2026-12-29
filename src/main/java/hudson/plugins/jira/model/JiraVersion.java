@@ -2,8 +2,10 @@ package hudson.plugins.jira.model;
 
 import com.atlassian.jira.rest.client.api.domain.Version;
 import hudson.plugins.jira.extension.ExtendedVersion;
+import java.time.ZoneId;
 import java.util.Calendar;
 import java.util.Comparator;
+import java.util.GregorianCalendar;
 import java.util.Objects;
 
 public class JiraVersion implements Comparable<JiraVersion> {
@@ -63,10 +65,12 @@ public class JiraVersion implements Comparable<JiraVersion> {
         this(
                 version.getName(),
                 version.getDescription(),
-                version.getStartDate() == null ? null : version.getStartDate().toGregorianCalendar(),
+                version.getStartDate() == null
+                        ? null
+                        : GregorianCalendar.from(version.getStartDate().atStartOfDay(ZoneId.systemDefault())),
                 version.getReleaseDate() == null
                         ? null
-                        : version.getReleaseDate().toGregorianCalendar(),
+                        : GregorianCalendar.from(version.getReleaseDate().atStartOfDay(ZoneId.systemDefault())),
                 version.isReleased(),
                 version.isArchived());
     }

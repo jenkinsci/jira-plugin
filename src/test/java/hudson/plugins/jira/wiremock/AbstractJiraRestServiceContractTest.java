@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import com.atlassian.jira.rest.client.api.domain.Issue;
-import com.atlassian.jira.rest.client.api.domain.Version;
 import com.cloudbees.plugins.credentials.CredentialsScope;
 import com.cloudbees.plugins.credentials.SystemCredentialsProvider;
 import com.cloudbees.plugins.credentials.impl.UsernamePasswordCredentialsImpl;
@@ -146,7 +145,7 @@ abstract class AbstractJiraRestServiceContractTest {
         String versionName = uniqueName("contract-addversion");
         prepareAddVersion(versionName);
 
-        Version created = session.service.addVersion(projectKey(), versionName);
+        hudson.plugins.jira.extension.ExtendedVersion created = session.service.addVersion(projectKey(), versionName);
 
         assertEquals(versionName, created.getName());
         assertFalse(created.isReleased());
