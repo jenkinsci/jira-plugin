@@ -1,7 +1,7 @@
 package hudson.plugins.jira.versionparameter;
 
 import com.atlassian.jira.rest.client.api.RestClientException;
-import com.atlassian.jira.rest.client.api.domain.Version;
+import hudson.plugins.jira.extension.ExtendedVersion;
 import hudson.Extension;
 import hudson.cli.CLICommand;
 import hudson.model.Item;
@@ -98,7 +98,7 @@ public class JiraVersionParameterDefinition extends ParameterDefinition {
                 .collect(Collectors.toList());
     }
 
-    private boolean match(Version version) {
+    private boolean match(ExtendedVersion version) {
         // Match regex if it exists
         if (pattern != null) {
             if (!pattern.matcher(version.getName()).matches()) {
@@ -208,7 +208,7 @@ public class JiraVersionParameterDefinition extends ParameterDefinition {
         public final String name;
         public final Long id;
 
-        public Result(final Version version) {
+        public Result(final ExtendedVersion version) {
             this.name = version.getName();
             this.id = version.getId();
         }

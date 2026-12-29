@@ -146,7 +146,7 @@ abstract class AbstractJiraRestServiceContractTest {
         String versionName = uniqueName("contract-addversion");
         prepareAddVersion(versionName);
 
-        Version created = session.service.addVersion(projectKey(), versionName);
+        hudson.plugins.jira.extension.ExtendedVersion created = session.service.addVersion(projectKey(), versionName);
 
         assertEquals(versionName, created.getName());
         assertFalse(created.isReleased());

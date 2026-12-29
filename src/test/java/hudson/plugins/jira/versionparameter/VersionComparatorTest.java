@@ -49,9 +49,9 @@ class VersionComparatorTest {
         };
 
         List<String> result = Arrays.asList(input).stream()
-                .map(s -> new Version(null, null, s, null, false, false, null))
+                .map(s -> new hudson.plugins.jira.extension.ExtendedVersion(null, null, s, null, false, false, null, null))
                 .sorted(VersionComparator.INSTANCE)
-                .map(Version::getName)
+                .map(hudson.plugins.jira.extension.ExtendedVersion::getName)
                 .collect(Collectors.toList());
         assertThat(expected, ArrayMatching.arrayContaining(result.toArray(new String[result.size()])));
     }
@@ -83,7 +83,7 @@ class VersionComparatorTest {
 
     private int compare(String v1, String v2) {
         return VersionComparator.INSTANCE.compare(
-                new Version(null, null, v1, null, false, false, null),
-                new Version(null, null, v2, null, false, false, null));
+                new hudson.plugins.jira.extension.ExtendedVersion(null, null, v1, null, false, false, null, null),
+                new hudson.plugins.jira.extension.ExtendedVersion(null, null, v2, null, false, false, null, null));
     }
 }

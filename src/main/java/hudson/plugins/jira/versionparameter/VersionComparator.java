@@ -1,6 +1,6 @@
 package hudson.plugins.jira.versionparameter;
 
-import com.atlassian.jira.rest.client.api.domain.Version;
+import hudson.plugins.jira.extension.ExtendedVersion;
 import java.util.Comparator;
 import org.apache.maven.artifact.versioning.ComparableVersion;
 
@@ -15,12 +15,12 @@ import org.apache.maven.artifact.versioning.ComparableVersion;
  * 1.1.1.2
  * 1.1.1.1
  */
-public class VersionComparator implements Comparator<Version> {
+public class VersionComparator implements Comparator<ExtendedVersion> {
 
     public static final VersionComparator INSTANCE = new VersionComparator();
 
     @Override
-    public int compare(Version rev1, Version rev2) {
+    public int compare(ExtendedVersion rev1, ExtendedVersion rev2) {
         ComparableVersion comparableVersion1 = new ComparableVersion(rev1.getName());
         ComparableVersion comparableVersion2 = new ComparableVersion(rev2.getName());
         int comparisonResult = comparableVersion2.compareTo(comparableVersion1);

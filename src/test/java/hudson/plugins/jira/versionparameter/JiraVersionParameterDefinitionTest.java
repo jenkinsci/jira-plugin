@@ -324,7 +324,7 @@ class JiraVersionParameterDefinitionTest {
             when(job.hasPermission(Item.BUILD)).thenReturn(true);
             when(job.getProperty(ParametersDefinitionProperty.class)).thenReturn(propertyDef);
             when(propertyDef.getParameterDefinition("PARAM_NAME")).thenReturn(paramDef);
-            Version version = new Version(null, 1L, "1.0.0", "", false, false, null);
+            hudson.plugins.jira.extension.ExtendedVersion version = new hudson.plugins.jira.extension.ExtendedVersion(null, 1L, "1.0.0", "", false, false, null, null);
             JiraVersionParameterDefinition.Result item = new JiraVersionParameterDefinition.Result(version);
             when(paramDef.getVersions(any())).thenReturn(List.of(item));
 
