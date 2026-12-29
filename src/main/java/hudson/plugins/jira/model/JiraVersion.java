@@ -4,8 +4,8 @@ import com.atlassian.jira.rest.client.api.domain.Version;
 import hudson.plugins.jira.extension.ExtendedVersion;
 import java.time.ZoneId;
 import java.util.Calendar;
-import java.util.GregorianCalendar;
 import java.util.Comparator;
+import java.util.GregorianCalendar;
 import java.util.Objects;
 
 public class JiraVersion implements Comparable<JiraVersion> {

@@ -8,12 +8,16 @@ import org.apache.commons.lang3.builder.ToStringBuilder;
 public class ExtendedVersionInput {
     private final String projectKey;
     private final String name;
+
     @Nullable
     private final String description;
+
     @Nullable
     private final LocalDate startDate;
+
     @Nullable
     private final LocalDate releaseDate;
+
     private final boolean isArchived;
     private final boolean isReleased;
 

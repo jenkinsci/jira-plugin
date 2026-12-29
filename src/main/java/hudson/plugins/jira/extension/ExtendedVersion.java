@@ -7,14 +7,18 @@ import java.util.Objects;
 
 public class ExtendedVersion {
     private final URI self;
+
     @Nullable
     private final Long id;
+
     private final String name;
     private final String description;
     private final boolean archived;
     private final boolean released;
+
     @Nullable
     private final LocalDate startDate;
+
     @Nullable
     private final LocalDate releaseDate;
 

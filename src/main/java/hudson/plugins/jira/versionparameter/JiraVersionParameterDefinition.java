@@ -1,7 +1,6 @@
 package hudson.plugins.jira.versionparameter;
 
 import com.atlassian.jira.rest.client.api.RestClientException;
-import hudson.plugins.jira.extension.ExtendedVersion;
 import hudson.Extension;
 import hudson.cli.CLICommand;
 import hudson.model.Item;
@@ -12,6 +11,7 @@ import hudson.model.ParametersDefinitionProperty;
 import hudson.plugins.jira.JiraSession;
 import hudson.plugins.jira.JiraSite;
 import hudson.plugins.jira.Messages;
+import hudson.plugins.jira.extension.ExtendedVersion;
 import hudson.util.ListBoxModel;
 import java.io.IOException;
 import java.util.List;

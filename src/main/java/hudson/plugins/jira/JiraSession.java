@@ -466,7 +466,8 @@ public class JiraSession {
                         v.getReleaseDate().getDayOfMonth(),
                         0,
                         0);
-        return new Version(v.getSelf(), v.getId(), v.getName(), v.getDescription(), v.isArchived(), v.isReleased(), releaseDate);
+        return new Version(
+                v.getSelf(), v.getId(), v.getName(), v.getDescription(), v.isArchived(), v.isReleased(), releaseDate);
     }
 
     public ExtendedVersion addVersion(String version, String projectKey) {
