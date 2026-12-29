@@ -71,15 +71,13 @@ class JiraSessionTest {
 
         // First Issue, current FixVersion replaced by new one
         assertThat(issueKeys.getAllValues().get(0), equalTo(issues.get(0).getKey()));
-        List<ExtendedVersion> firstIssueUpdatedFixVersions =
-                versionList.getAllValues().get(0);
+        List<Version> firstIssueUpdatedFixVersions = versionList.getAllValues().get(0);
         assertThat(firstIssueUpdatedFixVersions.size(), equalTo(1));
         assertThat(firstIssueUpdatedFixVersions.get(0).getName(), equalTo(newVersion.getName()));
 
         // Second Issue, current FixVersion stays, new fixVersion added.
         assertThat(issueKeys.getAllValues().get(1), equalTo(issues.get(1).getKey()));
-        List<ExtendedVersion> secondIssueUpdatedFixVersions =
-                versionList.getAllValues().get(1);
+        List<Version> secondIssueUpdatedFixVersions = versionList.getAllValues().get(1);
         assertThat(secondIssueUpdatedFixVersions.size(), equalTo(3));
 
         // Check that the collection contains versions with these names in any order
@@ -112,7 +110,7 @@ class JiraSessionTest {
         assertThat(issueKeys.getAllValues().get(0), equalTo(issues.get(0).getKey()));
         List<Version> firstIssueUpdatedFixVersions = versionList.getAllValues().get(0);
         assertThat(firstIssueUpdatedFixVersions.size(), equalTo(1));
-        assertThat(firstIssueUpdatedFixVersions.get(0), equalTo(newVersion));
+        assertThat(firstIssueUpdatedFixVersions.get(0).getName(), equalTo(newVersion.getName()));
 
         // Second Issue, current FixVersion stays, new fixVersion added.
         assertThat(issueKeys.getAllValues().get(1), equalTo(issues.get(1).getKey()));
@@ -125,7 +123,7 @@ class JiraSessionTest {
         // Third Issue, no FixVersion, new fixVersion added.
         List<Version> thirdIssueVersions = versionList.getAllValues().get(2);
         assertThat(thirdIssueVersions.size(), equalTo(1));
-        assertThat(thirdIssueVersions.get(0), equalTo(newVersion));
+        assertThat(thirdIssueVersions.get(0).getName(), equalTo(newVersion.getName()));
     }
 
     private Issue getIssue(List<String> versions, long id) throws URISyntaxException {
