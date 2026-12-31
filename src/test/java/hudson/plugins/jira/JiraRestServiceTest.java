@@ -11,6 +11,8 @@ import static org.mockito.Mockito.anyString;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 
 import com.atlassian.jira.rest.client.api.IssueRestClient;
 import com.atlassian.jira.rest.client.api.MetadataRestClient;
@@ -18,6 +20,7 @@ import com.atlassian.jira.rest.client.api.ProjectRestClient;
 import com.atlassian.jira.rest.client.api.RestClientException;
 import com.atlassian.jira.rest.client.api.SearchRestClient;
 import com.atlassian.jira.rest.client.api.UserRestClient;
+import com.atlassian.jira.rest.client.api.domain.Comment;
 import com.atlassian.jira.rest.client.api.domain.Issue;
 import com.atlassian.jira.rest.client.api.domain.SearchResult;
 import hudson.plugins.jira.extension.ExtendedJiraRestClient;
@@ -32,6 +35,7 @@ import java.util.concurrent.TimeoutException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
+import org.mockito.ArgumentCaptor;
 
 /**
  * Every promise-backed call in {@link JiraRestService} follows the same contract on failure: the
@@ -99,6 +103,23 @@ class JiraRestServiceTest {
         doReturn(promise).when(issueClient).addComment(any(), any());
 
         assertPreservesCauseAndInterruptFlag(promise, () -> service.addComment("KEY-1", "a comment", null, null));
+    }
+
+    @Test
+    void addCommentTruncatesOnlyCommentsOverTheJiraLimit() throws Exception {
+        Promise<Void> promise = mock(Promise.class);
+        doReturn(promise).when(issueClient).addComment(any(), any());
+        String atLimit = "a".repeat(JiraRestService.MAX_COMMENT_LENGTH);
+
+        service.addComment("KEY-1", atLimit, null, null);
+        service.addComment("KEY-1", atLimit + "a", null, null);
+
+        ArgumentCaptor<Comment> sent = ArgumentCaptor.forClass(Comment.class);
+        verify(issueClient, times(2)).addComment(any(), sent.capture());
+        assertEquals(atLimit, sent.getAllValues().get(0).getBody());
+        String truncated = sent.getAllValues().get(1).getBody();
+        assertEquals(JiraRestService.MAX_COMMENT_LENGTH, truncated.length());
+        assertTrue(truncated.endsWith(JiraRestService.TRUNCATION_NOTICE));
     }
 
     @Test
