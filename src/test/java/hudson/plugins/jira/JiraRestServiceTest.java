@@ -106,7 +106,7 @@ class JiraRestServiceTest {
     }
 
     @Test
-    void addCommentTruncatesOnlyCommentsOverTheJiraLimit() throws Exception {
+    void addCommentTruncatesOnlyCommentsOverTheJiraLimit() {
         Promise<Void> promise = mock(Promise.class);
         doReturn(promise).when(issueClient).addComment(any(), any());
         String atLimit = "a".repeat(JiraRestService.MAX_COMMENT_LENGTH);
@@ -120,6 +120,23 @@ class JiraRestServiceTest {
         String truncated = sent.getAllValues().get(1).getBody();
         assertEquals(JiraRestService.MAX_COMMENT_LENGTH, truncated.length());
         assertTrue(truncated.endsWith(JiraRestService.TRUNCATION_NOTICE));
+    }
+
+    @Test
+    void addCommentDoesNotSplitASurrogatePairWhenTruncating() {
+        Promise<Void> promise = mock(Promise.class);
+        doReturn(promise).when(issueClient).addComment(any(), any());
+        int cut = JiraRestService.MAX_COMMENT_LENGTH - JiraRestService.TRUNCATION_NOTICE.length();
+        String beforeEmoji = "a".repeat(cut - 1);
+        // the emoji takes two chars and the cut would fall between them
+        String body = beforeEmoji + "\uD83D\uDE00" + "a".repeat(JiraRestService.TRUNCATION_NOTICE.length());
+
+        service.addComment("KEY-1", body, null, null);
+
+        ArgumentCaptor<Comment> sent = ArgumentCaptor.forClass(Comment.class);
+        verify(issueClient).addComment(any(), sent.capture());
+        assertEquals(
+                beforeEmoji + JiraRestService.TRUNCATION_NOTICE, sent.getValue().getBody());
     }
 
     @Test
