@@ -1,6 +1,7 @@
 package hudson.plugins.jira;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -137,6 +138,18 @@ class JiraRestServiceTest {
         verify(issueClient).addComment(any(), sent.capture());
         assertEquals(
                 beforeEmoji + JiraRestService.TRUNCATION_NOTICE, sent.getValue().getBody());
+    }
+
+    @Test
+    void addCommentPassesAMissingBodyThroughUnchanged() {
+        Promise<Void> promise = mock(Promise.class);
+        doReturn(promise).when(issueClient).addComment(any(), any());
+
+        service.addComment("KEY-1", null, null, null);
+
+        ArgumentCaptor<Comment> sent = ArgumentCaptor.forClass(Comment.class);
+        verify(issueClient).addComment(any(), sent.capture());
+        assertNull(sent.getValue().getBody());
     }
 
     @Test
