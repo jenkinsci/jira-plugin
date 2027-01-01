@@ -84,6 +84,11 @@ public class JiraRestService {
 
     private static final Logger LOGGER = Logger.getLogger(JiraRestService.class.getName());
 
+    /** Default limit of Jira for the length of a comment. */
+    static final int MAX_COMMENT_LENGTH = 32767;
+
+    static final String TRUNCATION_NOTICE = "\n... (comment truncated, it was too long for Jira)";
+
     private static final String PROCESS_WORKFLOW_ACTION_ERROR =
             "Jira REST client process workflow action error. cause: ";
 
@@ -158,6 +163,8 @@ public class JiraRestService {
         final URIBuilder builder =
                 new URIBuilder(uri).setPath(String.format("%s/issue/%s/comment", baseApiPath, issueId));
 
+        commentBody = truncateComment(issueId, commentBody);
+
         final Comment comment;
         if (StringUtils.isNotBlank(groupVisibility)) {
             comment = Comment.createWithGroupLevel(commentBody, groupVisibility);
@@ -177,6 +184,25 @@ public class JiraRestService {
             LOGGER.log(WARNING, e, () -> "Jira REST client add comment error. cause: " + e.getMessage());
             throw new RestClientException("[Jira] Jira REST client add comment error. cause: " + e.getMessage(), e);
         }
+    }
+
+    /**
+     * Shortens a comment that Jira would reject for being over {@link #MAX_COMMENT_LENGTH} characters.
+     */
+    private static String truncateComment(String issueId, String body) {
+        if (body == null || body.length() <= MAX_COMMENT_LENGTH) {
+            return body;
+        }
+        int end = MAX_COMMENT_LENGTH - TRUNCATION_NOTICE.length();
+        // do not split a surrogate pair (e.g. an emoji) in half
+        if (Character.isHighSurrogate(body.charAt(end - 1))) {
+            end--;
+        }
+        LOGGER.log(
+                WARNING,
+                "Comment for {0} is {1} characters long, truncating it to the Jira limit of {2}",
+                new Object[] {issueId, body.length(), MAX_COMMENT_LENGTH});
+        return body.substring(0, end) + TRUNCATION_NOTICE;
     }
 
     public Issue getIssue(String issueKey) {
